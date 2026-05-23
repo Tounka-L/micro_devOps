@@ -33,6 +33,6 @@ def logout_view(request):
 # Fonction utilitaire pour rediriger selon le rôle
 def redirect_dashboard_by_role(user):
     if user.role == 'ADMIN':
-        return redirect('dashboard')  # La vue d'Aya (Dev 4)
+        return redirect('dashboard') 
     else:
-        return redirect('liste_clients')  # La vue de Beidy (Dev 2)
+        return redirect('liste_clients')  
