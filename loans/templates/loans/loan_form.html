@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>Demande de Prêt</h2>
+
+    <form>
+        <label>Client</label>
+        <select>
+            <option>Choisir un client</option>
+            <option>Client 1</option>
+            <option>Client 2</option>
+        </select>
+
+        <label>Montant demandé</label>
+        <input type="number" placeholder="Ex: 500000">
+
+        <label>Taux d'intérêt</label>
+        <input type="number" placeholder="Ex: 5">
+
+        <label>Durée du prêt</label>
+        <input type="number" placeholder="Nombre de mois">
+
+        <button class="btn">Simuler le prêt</button>
+    </form>
+</div>
+{% endblock %}
