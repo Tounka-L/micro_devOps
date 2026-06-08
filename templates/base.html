@@ -9,18 +9,41 @@
 <body>
 
 <aside class="sidebar">
-    <h2>MicroDevOps</h2>
-    <a href="#">Tableau de bord</a>
-    <a href="#">Clients</a>
-    <a href="#">Prêts</a>
-    <a href="#">Remboursements</a>
-    <a href="#">Profil</a>
-    <a href="#">Déconnexion</a>
+    <div class="brand">
+        <div class="logo">M</div>
+        <div>
+            <h2>MicroDevOps</h2>
+            <p>Agence de micro-crédit</p>
+        </div>
+    </div>
+
+    <nav>
+        <a href="#">🏠 Tableau de bord</a>
+        <a href="#">👥 Clients</a>
+        <a href="#">💰 Prêts</a>
+        <a href="#">💳 Remboursements</a>
+        <a href="#">👤 Profil</a>
+        <a href="#">🚪 Déconnexion</a>
+    </nav>
 </aside>
 
 <main class="main-content">
-    {% block content %}
-    {% endblock %}
+    <header class="topbar">
+        <div>
+            <h1>Gestion de Micro-Crédit</h1>
+            <p>Suivi des clients, prêts, remboursements et pénalités</p>
+        </div>
+
+        <div class="user-box">
+            <span>Djenni</span>
+            <div class="avatar">D</div>
+        </div>
+    </header>
+
+    <section class="content">
+        {% block content %}
+        {% endblock %}
+    </section>
 </main>
 
 </body>

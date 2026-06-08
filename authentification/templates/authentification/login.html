@@ -1,15 +1,20 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="card">
+<div class="card login-card">
     <h2>Connexion</h2>
+    <p class="subtitle">Connectez-vous pour accéder à la plateforme.</p>
 
     <form>
-        <label>Nom d'utilisateur</label>
-        <input type="text" placeholder="Entrez votre nom d'utilisateur">
+        <div class="form-group">
+            <label>Nom d'utilisateur</label>
+            <input type="text" placeholder="Ex: agent01">
+        </div>
 
-        <label>Mot de passe</label>
-        <input type="password" placeholder="Entrez votre mot de passe">
+        <div class="form-group">
+            <label>Mot de passe</label>
+            <input type="password" placeholder="Votre mot de passe">
+        </div>
 
         <button class="btn">Se connecter</button>
     </form>
