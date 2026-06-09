@@ -4,22 +4,18 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.contrib import messages
 
 def login_view(request):
-    # Si l'utilisateur est déjà connecté, on le redirige directement
     if request.user.is_authenticated:
         return redirect_dashboard_by_role(request.user)
 
     if request.method == 'POST':
         form = AuthenticationForm(request, data=request.POST)
         if form.is_valid():
-            # Récupération de l'utilisateur authentifié
             user = form.get_user()
             auth_login(request, user)
             messages.success(request, f"Bienvenue, {user.username} !")
-            
-            # Redirection intelligente selon le rôle
             return redirect_dashboard_by_role(user)
         else:
-            messages.error(request, "Identifiants invalides. Veuillez réessayer.")
+            messages.error(request, "Identifiants invalides.")
     else:
         form = AuthenticationForm()
         
@@ -30,9 +26,7 @@ def logout_view(request):
     messages.info(request, "Vous avez été déconnecté.")
     return redirect('login')
 
-# Fonction utilitaire pour rediriger selon le rôle
 def redirect_dashboard_by_role(user):
     if user.role == 'ADMIN':
-        return redirect('dashboard') 
-    else:
-        return redirect('liste_clients')  
+        return redirect('dashboard')       # Redirige vers l'interface d'Aya
+    return redirect('liste_clients')       # Redirige vers l'interface de Beidy

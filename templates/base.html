@@ -1,0 +1,27 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>MicroDevOps</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<aside class="sidebar">
+    <h2>MicroDevOps</h2>
+    <a href="#">Tableau de bord</a>
+    <a href="#">Clients</a>
+    <a href="#">Prêts</a>
+    <a href="#">Remboursements</a>
+    <a href="#">Profil</a>
+    <a href="#">Déconnexion</a>
+</aside>
+
+<main class="main-content">
+    {% block content %}
+    {% endblock %}
+</main>
+
+</body>
+</html>
