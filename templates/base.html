@@ -3,17 +3,17 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>MicroDevOps</title>
+    <title>MicroCrédit</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
 
 <aside class="sidebar">
-    <div class="brand">
-        <div class="logo">M</div>
+    <div class="logo-box">
+        <div class="logo">💳</div>
         <div>
-            <h2>MicroDevOps</h2>
-            <p>Agence de micro-crédit</p>
+            <h2>MicroCrédit</h2>
+            <p>Gestion de Prêts</p>
         </div>
     </div>
 
@@ -21,22 +21,27 @@
         <a href="#">🏠 Tableau de bord</a>
         <a href="#">👥 Clients</a>
         <a href="#">💰 Prêts</a>
-        <a href="#">💳 Remboursements</a>
-        <a href="#">👤 Profil</a>
-        <a href="#">🚪 Déconnexion</a>
+        <a href="#">🧮 Simuler un prêt</a>
+        <a href="#">📄 Demandes de prêt</a>
+        <a href="#">💳 Paiements</a>
+        <a href="#">📊 Rapports</a>
     </nav>
+
+    <a class="logout" href="#">↪ Déconnexion</a>
 </aside>
 
-<main class="main-content">
+<main class="main">
     <header class="topbar">
-        <div>
-            <h1>Gestion de Micro-Crédit</h1>
-            <p>Suivi des clients, prêts, remboursements et pénalités</p>
-        </div>
+        <button class="menu-btn">☰</button>
 
-        <div class="user-box">
-            <span>Djenni</span>
+        <input class="search" type="text" placeholder="Rechercher client, prêt, téléphone...">
+
+        <div class="user">
             <div class="avatar">D</div>
+            <div>
+                <strong>Djenni</strong>
+                <p>Gestionnaire</p>
+            </div>
         </div>
     </header>
 

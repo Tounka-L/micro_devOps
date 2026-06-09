@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-title">
+    <h1>Demandes de prêt</h1>
+    <p>Consultez et validez les demandes des clients.</p>
+</div>
+
+<div class="card">
+    <table>
+        <tr>
+            <th>Client</th>
+            <th>Montant demandé</th>
+            <th>Durée</th>
+            <th>Statut</th>
+            <th>Actions</th>
+        </tr>
+
+        <tr>
+            <td>Moussa Traoré</td>
+            <td>500 000 FCFA</td>
+            <td>12 mois</td>
+            <td><span class="badge badge-warning">En attente</span></td>
+            <td>
+                <button class="btn">Approuver</button>
+                <button class="btn btn-danger">Refuser</button>
+            </td>
+        </tr>
+
+        <tr>
+            <td>Awa Diallo</td>
+            <td>300 000 FCFA</td>
+            <td>6 mois</td>
+            <td><span class="badge badge-success">Approuvé</span></td>
+            <td>
+                <button class="btn btn-outline">Voir détails</button>
+            </td>
+        </tr>
+    </table>
+</div>
+{% endblock %}

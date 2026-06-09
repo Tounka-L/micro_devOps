@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-title">
+    <h1>Liste des clients</h1>
+    <p>Gérez vos clients et consultez leurs informations.</p>
+</div>
+
+<div class="card">
+    <div class="actions">
+        <input type="text" placeholder="Rechercher un client...">
+        <select>
+            <option>Tous les statuts</option>
+            <option>Actif</option>
+            <option>Inactif</option>
+        </select>
+        <button class="btn">+ Nouveau client</button>
+    </div>
+</div>
+
+<div class="card">
+    <table>
+        <tr>
+            <th>Nom complet</th>
+            <th>Téléphone</th>
+            <th>Adresse</th>
+            <th>Statut</th>
+            <th>Actions</th>
+        </tr>
+        <tr>
+            <td>Moussa Traoré</td>
+            <td>77 123 45 67</td>
+            <td>Bamako</td>
+            <td><span class="badge badge-success">Actif</span></td>
+            <td>👁 ✏️ 🗑</td>
+        </tr>
+        <tr>
+            <td>Awa Diallo</td>
+            <td>76 234 56 78</td>
+            <td>Kati</td>
+            <td><span class="badge badge-success">Actif</span></td>
+            <td>👁 ✏️ 🗑</td>
+        </tr>
+    </table>
+</div>
+{% endblock %}

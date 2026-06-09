@@ -6,20 +6,24 @@
 
 body {
     font-family: "Segoe UI", Arial, sans-serif;
-    background: #f1f5f9;
-    color: #1e293b;
+    background: #f7faf8;
+    color: #1f2937;
 }
 
 .sidebar {
-    width: 270px;
-    min-height: 100vh;
-    background: linear-gradient(180deg, #0f172a, #1e3a8a);
-    color: white;
-    padding: 25px;
     position: fixed;
+    left: 0;
+    top: 0;
+    width: 245px;
+    height: 100vh;
+    background: linear-gradient(180deg, #064e3b, #022c22);
+    color: white;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
 }
 
-.brand {
+.logo-box {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -27,74 +31,92 @@ body {
 }
 
 .logo {
-    background: #38bdf8;
-    color: #0f172a;
-    font-weight: bold;
-    width: 45px;
-    height: 45px;
+    width: 42px;
+    height: 42px;
+    background: #dcfce7;
+    color: #166534;
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-.brand h2 {
+.logo-box h2 {
     font-size: 20px;
 }
 
-.brand p {
+.logo-box p {
     font-size: 12px;
-    color: #cbd5e1;
+    color: #bbf7d0;
 }
 
-.sidebar a {
+.sidebar nav a,
+.logout {
     display: block;
-    color: #e2e8f0;
     text-decoration: none;
-    padding: 13px 15px;
-    margin-bottom: 10px;
-    border-radius: 12px;
+    color: #ecfdf5;
+    padding: 13px 14px;
+    border-radius: 10px;
+    margin-bottom: 8px;
     transition: 0.3s;
+    font-size: 15px;
 }
 
-.sidebar a:hover {
-    background: rgba(255,255,255,0.15);
-    transform: translateX(5px);
+.sidebar nav a:hover,
+.sidebar nav a:first-child {
+    background: #16a34a;
 }
 
-.main-content {
-    margin-left: 270px;
+.logout {
+    margin-top: auto;
+}
+
+.main {
+    margin-left: 245px;
 }
 
 .topbar {
+    height: 70px;
     background: white;
-    padding: 22px 35px;
+    border-bottom: 1px solid #e5e7eb;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    gap: 22px;
+    padding: 0 28px;
 }
 
-.topbar h1 {
-    font-size: 24px;
+.menu-btn {
+    border: none;
+    background: transparent;
+    font-size: 22px;
+    cursor: pointer;
 }
 
-.topbar p {
-    color: #64748b;
-    margin-top: 4px;
+.search {
+    flex: 1;
+    max-width: 420px;
+    padding: 12px 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #f9fafb;
 }
 
-.user-box {
+.user {
+    margin-left: auto;
     display: flex;
     align-items: center;
     gap: 12px;
-    font-weight: bold;
+}
+
+.user p {
+    font-size: 12px;
+    color: #6b7280;
 }
 
 .avatar {
     width: 42px;
     height: 42px;
-    background: #2563eb;
+    background: #16a34a;
     color: white;
     border-radius: 50%;
     display: flex;
@@ -103,20 +125,61 @@ body {
 }
 
 .content {
-    padding: 35px;
+    padding: 32px;
+}
+
+.page-title {
+    margin-bottom: 25px;
+}
+
+.page-title h1 {
+    font-size: 30px;
+    color: #111827;
+}
+
+.page-title p {
+    color: #6b7280;
+    margin-top: 6px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    padding: 22px;
+    border-radius: 16px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.04);
+}
+
+.stat-card span {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.stat-card h3 {
+    margin-top: 10px;
+    font-size: 30px;
+    color: #16a34a;
 }
 
 .card {
     background: white;
-    padding: 28px;
     border-radius: 18px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.08);
-    margin-bottom: 25px;
+    padding: 26px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.04);
+    margin-bottom: 24px;
 }
 
 .card h2 {
     margin-bottom: 20px;
-    color: #0f172a;
+    color: #111827;
 }
 
 .form-grid {
@@ -126,93 +189,71 @@ body {
 }
 
 .form-group {
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 
 label {
     display: block;
     margin-bottom: 7px;
     font-weight: 600;
-    color: #334155;
 }
 
 input, select {
     width: 100%;
-    padding: 12px;
-    border: 1px solid #cbd5e1;
+    padding: 13px;
     border-radius: 10px;
+    border: 1px solid #d1d5db;
     outline: none;
 }
 
 input:focus, select:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+    border-color: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22,163,74,0.15);
 }
 
 .btn {
-    margin-top: 20px;
-    padding: 12px 22px;
-    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    background: #16a34a;
     color: white;
     border: none;
+    padding: 12px 18px;
     border-radius: 10px;
-    cursor: pointer;
     font-weight: bold;
+    cursor: pointer;
 }
 
 .btn:hover {
-    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    background: #15803d;
 }
 
-.stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-    margin-bottom: 25px;
+.btn-danger {
+    background: #ef4444;
 }
 
-.stat-card {
+.btn-outline {
     background: white;
-    padding: 22px;
-    border-radius: 16px;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.07);
-}
-
-.stat-card span {
-    color: #64748b;
-}
-
-.stat-card h3 {
-    margin-top: 10px;
-    color: #2563eb;
+    color: #166534;
+    border: 1px solid #16a34a;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-    background: white;
-    overflow: hidden;
-    border-radius: 12px;
 }
 
 th {
-    background: #1e3a8a;
-    color: white;
-    padding: 14px;
+    background: #f0fdf4;
+    color: #166534;
     text-align: left;
+    padding: 14px;
 }
 
 td {
     padding: 14px;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-tr:hover {
-    background: #f8fafc;
+    border-bottom: 1px solid #e5e7eb;
 }
 
 .badge {
-    padding: 6px 10px;
+    padding: 6px 12px;
     border-radius: 20px;
     font-size: 13px;
     font-weight: bold;
@@ -223,18 +264,39 @@ tr:hover {
     color: #166534;
 }
 
-@media (max-width: 800px) {
+.badge-warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.badge-danger {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+}
+
+.login-page {
+    max-width: 440px;
+    margin: 80px auto;
+}
+
+@media (max-width: 900px) {
     .sidebar {
         position: relative;
         width: 100%;
-        min-height: auto;
+        height: auto;
     }
 
-    .main-content {
+    .main {
         margin-left: 0;
     }
 
-    .form-grid, .stats {
+    .stats,
+    .form-grid {
         grid-template-columns: 1fr;
     }
 }

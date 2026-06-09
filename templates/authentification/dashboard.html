@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-title">
+    <h1>Bonjour, Djenni 👋</h1>
+    <p>Voici un aperçu de l’activité de l’agence aujourd’hui.</p>
+</div>
+
+<div class="stats">
+    <div class="stat-card">
+        <span>Clients</span>
+        <h3>250</h3>
+        <p>+12 ce mois</p>
+    </div>
+
+    <div class="stat-card">
+        <span>Prêts actifs</span>
+        <h3>45</h3>
+        <p>+5 ce mois</p>
+    </div>
+
+    <div class="stat-card">
+        <span>Paiements reçus</span>
+        <h3>37</h3>
+        <p>+8 ce mois</p>
+    </div>
+
+    <div class="stat-card">
+        <span>Retards</span>
+        <h3>8</h3>
+        <p>-2 ce mois</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Dernières activités</h2>
+
+    <table>
+        <tr>
+            <th>Client</th>
+            <th>Action</th>
+            <th>Montant</th>
+            <th>Date</th>
+        </tr>
+        <tr>
+            <td>Moussa Traoré</td>
+            <td>Demande de prêt</td>
+            <td>500 000 FCFA</td>
+            <td>09/06/2026</td>
+        </tr>
+        <tr>
+            <td>Awa Diallo</td>
+            <td>Remboursement</td>
+            <td>50 000 FCFA</td>
+            <td>09/06/2026</td>
+        </tr>
+    </table>
+</div>
+{% endblock %}

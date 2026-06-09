@@ -8,7 +8,7 @@ if defined _OLD_CODEPAGE (
     "%SystemRoot%\System32\chcp.com" 65001 > nul
 )
 
-set VIRTUAL_ENV=C:\Users\Lamana121\Desktop\pjmicro\env
+set VIRTUAL_ENV=C:\Users\Owner\OneDrive\Documentos\GitHub\micro_devOps\env
 
 if not defined PROMPT set PROMPT=$P$G
 
