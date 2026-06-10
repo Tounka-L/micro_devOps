@@ -1,48 +1,46 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="page-title">
-    <h1>Nouveau client</h1>
-    <p>Ajoutez un client dans le système de micro-crédit.</p>
-</div>
+<section class="container page-space">
+    <div class="card">
+        <h2>Nouveau client</h2>
+        <p>Enregistrez les informations du client.</p>
 
-<div class="card">
-    <h2>Informations personnelles</h2>
+        <form>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Nom complet</label>
+                    <input type="text" placeholder="Ex : Moussa Traoré">
+                </div>
 
-    <form>
-        <div class="form-grid">
-            <div class="form-group">
-                <label>Nom complet</label>
-                <input type="text" placeholder="Entrez le nom complet">
+                <div class="form-group">
+                    <label>Téléphone</label>
+                    <input type="text" placeholder="Ex : 77 123 45 67">
+                </div>
+
+                <div class="form-group">
+                    <label>Adresse</label>
+                    <input type="text" placeholder="Quartier / ville">
+                </div>
+
+                <div class="form-group">
+                    <label>Secteur d’activité</label>
+                    <input type="text" placeholder="Commerce, agriculture, service...">
+                </div>
+
+                <div class="form-group">
+                    <label>Revenu mensuel estimé</label>
+                    <input type="number" placeholder="Montant en FCFA">
+                </div>
+
+                <div class="form-group">
+                    <label>Pièce d’identité</label>
+                    <input type="file">
+                </div>
             </div>
 
-            <div class="form-group">
-                <label>Téléphone</label>
-                <input type="text" placeholder="Ex : 77 123 45 67">
-            </div>
-
-            <div class="form-group">
-                <label>Adresse</label>
-                <input type="text" placeholder="Adresse complète">
-            </div>
-
-            <div class="form-group">
-                <label>Secteur d’activité</label>
-                <input type="text" placeholder="Commerce, agriculture...">
-            </div>
-
-            <div class="form-group">
-                <label>Revenu mensuel estimé</label>
-                <input type="number" placeholder="Montant en FCFA">
-            </div>
-
-            <div class="form-group">
-                <label>Pièce d’identité</label>
-                <input type="file">
-            </div>
-        </div>
-
-        <button class="btn">Enregistrer le client</button>
-    </form>
-</div>
+            <button class="btn">Enregistrer le client</button>
+        </form>
+    </div>
+</section>
 {% endblock %}

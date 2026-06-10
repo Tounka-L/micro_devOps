@@ -1,46 +1,76 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="page-title">
-    <h1>Liste des clients</h1>
-    <p>Gérez vos clients et consultez leurs informations.</p>
-</div>
+<section class="container page-space">
 
-<div class="card">
-    <div class="actions">
-        <input type="text" placeholder="Rechercher un client...">
-        <select>
-            <option>Tous les statuts</option>
-            <option>Actif</option>
-            <option>Inactif</option>
-        </select>
-        <button class="btn">+ Nouveau client</button>
+    <div class="card">
+        <h2>Simulation de prêt</h2>
+        <p>Calculer un plan de remboursement.</p>
+
+        <form>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Montant du prêt</label>
+                    <input type="number" placeholder="500000">
+                </div>
+
+                <div class="form-group">
+                    <label>Taux d'intérêt (%)</label>
+                    <input type="number" placeholder="5">
+                </div>
+
+                <div class="form-group">
+                    <label>Durée (mois)</label>
+                    <input type="number" placeholder="12">
+                </div>
+
+                <div class="form-group">
+                    <label>Type de prêt</label>
+                    <select>
+                        <option>Personnel</option>
+                        <option>Commerce</option>
+                        <option>Agriculture</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button class="btn">
+                Simuler
+            </button>
+
+        </form>
+
     </div>
-</div>
 
-<div class="card">
-    <table>
-        <tr>
-            <th>Nom complet</th>
-            <th>Téléphone</th>
-            <th>Adresse</th>
-            <th>Statut</th>
-            <th>Actions</th>
-        </tr>
-        <tr>
-            <td>Moussa Traoré</td>
-            <td>77 123 45 67</td>
-            <td>Bamako</td>
-            <td><span class="badge badge-success">Actif</span></td>
-            <td>👁 ✏️ 🗑</td>
-        </tr>
-        <tr>
-            <td>Awa Diallo</td>
-            <td>76 234 56 78</td>
-            <td>Kati</td>
-            <td><span class="badge badge-success">Actif</span></td>
-            <td>👁 ✏️ 🗑</td>
-        </tr>
-    </table>
-</div>
+    <div class="card">
+
+        <h2>Résultat de la simulation</h2>
+
+        <table>
+            <tr>
+                <th>Échéance</th>
+                <th>Date</th>
+                <th>Montant</th>
+            </tr>
+
+            <tr>
+                <td>1</td>
+                <td>01/07/2026</td>
+                <td>45 000 FCFA</td>
+            </tr>
+
+            <tr>
+                <td>2</td>
+                <td>01/08/2026</td>
+                <td>45 000 FCFA</td>
+            </tr>
+
+        </table>
+
+    </div>
+
+</section>
 {% endblock %}

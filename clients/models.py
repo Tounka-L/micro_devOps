@@ -48,3 +48,4 @@ class Installment(models.Model):
 
     def __str__(self):
         return f"Prêt {self.loan.id} - Échéance {self.numero_echeance} [{self.get_statut_display()}]"
+    

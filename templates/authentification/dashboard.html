@@ -1,59 +1,153 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="page-title">
-    <h1>Bonjour, Djenni 👋</h1>
-    <p>Voici un aperçu de l’activité de l’agence aujourd’hui.</p>
-</div>
 
-<div class="stats">
-    <div class="stat-card">
-        <span>Clients</span>
-        <h3>250</h3>
-        <p>+12 ce mois</p>
+<section class="hero">
+    <div class="hero-text">
+        <h1>Gérez vos microcrédits<br>en toute <span>simplicité</span></h1>
+        <p>Une solution complète pour gérer vos clients, prêts, paiements et retards en toute sécurité.</p>
+
+        <div class="hero-buttons">
+            <a class="btn" href="#">+ Nouveau prêt</a>
+            <a class="btn btn-light" href="#">+ Nouveau client</a>
+            <a class="btn btn-light" href="#">📊 Rapports</a>
+        </div>
     </div>
 
-    <div class="stat-card">
-        <span>Prêts actifs</span>
-        <h3>45</h3>
-        <p>+5 ce mois</p>
+    <div class="security-card">
+        <h3>🛡️ Votre sécurité<br>Notre priorité</h3>
+        <p>Vos données sont protégées et vos transactions sont 100% sécurisées.</p>
+    </div>
+</section>
+
+<section class="container">
+
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div>
+                <p>Clients</p>
+                <h3>250</h3>
+                <small>+12 ce mois</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">💼</div>
+            <div>
+                <p>Prêts actifs</p>
+                <h3>45</h3>
+                <small>+5 ce mois</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div>
+                <p>Montant total prêté</p>
+                <h3>125M</h3>
+                <small>+8% ce mois</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">💳</div>
+            <div>
+                <p>Paiements reçus</p>
+                <h3>78M</h3>
+                <small>+15% ce mois</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">⚠️</div>
+            <div>
+                <p>Retards</p>
+                <h3>8</h3>
+                <small>-2 ce mois</small>
+            </div>
+        </div>
     </div>
 
-    <div class="stat-card">
-        <span>Paiements reçus</span>
-        <h3>37</h3>
-        <p>+8 ce mois</p>
+    <div class="search-box">
+        <h3>🔍 Rechercher rapidement</h3>
+
+        <div class="search-grid">
+            <input type="text" placeholder="Nom, téléphone, ID...">
+
+            <select>
+                <option>Tous les statuts</option>
+                <option>Actif</option>
+                <option>En retard</option>
+            </select>
+
+            <select>
+                <option>Tous les types</option>
+                <option>Personnel</option>
+                <option>Commerce</option>
+            </select>
+
+            <input type="date">
+            <input type="date">
+
+            <button class="btn">Rechercher</button>
+        </div>
     </div>
 
-    <div class="stat-card">
-        <span>Retards</span>
-        <h3>8</h3>
-        <p>-2 ce mois</p>
+    <div class="cards-grid">
+        <div class="feature-card">
+            <div class="feature-icon">👤</div>
+            <div>
+                <h3>Gestion des clients</h3>
+                <p>Ajouter, modifier et consulter vos clients</p>
+            </div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🧮</div>
+            <div>
+                <h3>Simulation de prêt</h3>
+                <p>Simuler un prêt et voir le plan de remboursement</p>
+            </div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">✅</div>
+            <div>
+                <h3>Validation des prêts</h3>
+                <p>Approuver ou refuser les demandes de prêt</p>
+            </div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">💳</div>
+            <div>
+                <h3>Enregistrer un paiement</h3>
+                <p>Gérer les remboursements effectués</p>
+            </div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">⚠️</div>
+            <div>
+                <h3>Retards & Pénalités</h3>
+                <p>Voir les retards et gérer les pénalités</p>
+            </div>
+        </div>
     </div>
-</div>
 
-<div class="card">
-    <h2>Dernières activités</h2>
+    <div class="promo">
+        <div>
+            <h2>MicroCrédit Pro</h2>
+            <p>La solution complète pour gérer votre activité de microcrédit.</p>
+        </div>
 
-    <table>
-        <tr>
-            <th>Client</th>
-            <th>Action</th>
-            <th>Montant</th>
-            <th>Date</th>
-        </tr>
-        <tr>
-            <td>Moussa Traoré</td>
-            <td>Demande de prêt</td>
-            <td>500 000 FCFA</td>
-            <td>09/06/2026</td>
-        </tr>
-        <tr>
-            <td>Awa Diallo</td>
-            <td>Remboursement</td>
-            <td>50 000 FCFA</td>
-            <td>09/06/2026</td>
-        </tr>
-    </table>
-</div>
+        <div>
+            <button class="btn">📊 Voir les rapports</button>
+            <button class="btn btn-light">⚙️ Paramètres</button>
+        </div>
+    </div>
+
+</section>
+
 {% endblock %}

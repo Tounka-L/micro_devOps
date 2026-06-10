@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="container page-space">
+    <div class="card">
+        <h2>Enregistrer un paiement</h2>
+        <p>Saisir un remboursement effectué par un client.</p>
+
+        <form>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Client</label>
+                    <select>
+                        <option>Moussa Traoré</option>
+                        <option>Awa Diallo</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Prêt concerné</label>
+                    <select>
+                        <option>Prêt #001</option>
+                        <option>Prêt #002</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Montant versé</label>
+                    <input type="number" placeholder="Montant en FCFA">
+                </div>
+
+                <div class="form-group">
+                    <label>Date de paiement</label>
+                    <input type="date">
+                </div>
+            </div>
+
+            <button class="btn">Encaisser le paiement</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

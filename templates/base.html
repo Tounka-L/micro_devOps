@@ -3,53 +3,83 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>MicroCrédit</title>
+    <title>MicroCrédit Pro</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
+
 <body>
 
-<aside class="sidebar">
-    <div class="logo-box">
-        <div class="logo">💳</div>
+<nav class="navbar">
+    <div class="brand">
+        <div class="brand-icon">🏦</div>
+        <h2>MicroCrédit <span>Pro</span></h2>
+    </div>
+
+    <ul class="nav-links">
+        <li><a href="#">🏠 Accueil</a></li>
+        <li><a href="#">👥 Clients</a></li>
+        <li><a href="#">💼 Prêts</a></li>
+        <li><a href="#">💳 Paiements</a></li>
+        <li><a href="#">⚠️ Retards</a></li>
+        <li><a href="#">📊 Rapports</a></li>
+    </ul>
+
+    <div class="user-area">
+        <span class="notif">🔔<b>3</b></span>
+        <div class="avatar">D</div>
         <div>
-            <h2>MicroCrédit</h2>
-            <p>Gestion de Prêts</p>
+            <strong>Djenni</strong>
+            <p>Administrateur</p>
+        </div>
+    </div>
+</nav>
+
+<main>
+    {% block content %}
+    {% endblock %}
+</main>
+
+<footer class="footer">
+    <div>
+        <h2>🏦 MicroCrédit <span>Pro</span></h2>
+        <p>Gestion complète de vos microcrédits en toute simplicité et sécurité.</p>
+        <div class="socials">
+            <span>f</span>
+            <span>x</span>
+            <span>ig</span>
+            <span>in</span>
         </div>
     </div>
 
-    <nav>
-        <a href="#">🏠 Tableau de bord</a>
-        <a href="#">👥 Clients</a>
-        <a href="#">💰 Prêts</a>
-        <a href="#">🧮 Simuler un prêt</a>
-        <a href="#">📄 Demandes de prêt</a>
-        <a href="#">💳 Paiements</a>
-        <a href="#">📊 Rapports</a>
-    </nav>
+    <div>
+        <h4>Navigation</h4>
+        <p>Accueil</p>
+        <p>Clients</p>
+        <p>Prêts</p>
+        <p>Paiements</p>
+        <p>Rapports</p>
+    </div>
 
-    <a class="logout" href="#">↪ Déconnexion</a>
-</aside>
+    <div>
+        <h4>Mon compte</h4>
+        <p>Profil</p>
+        <p>Paramètres</p>
+        <p>Sécurité</p>
+        <p>Déconnexion</p>
+    </div>
 
-<main class="main">
-    <header class="topbar">
-        <button class="menu-btn">☰</button>
+    <div>
+        <h4>Support</h4>
+        <p>Aide</p>
+        <p>FAQ</p>
+        <p>Contact</p>
+        <p>À propos</p>
+    </div>
+</footer>
 
-        <input class="search" type="text" placeholder="Rechercher client, prêt, téléphone...">
-
-        <div class="user">
-            <div class="avatar">D</div>
-            <div>
-                <strong>Djenni</strong>
-                <p>Gestionnaire</p>
-            </div>
-        </div>
-    </header>
-
-    <section class="content">
-        {% block content %}
-        {% endblock %}
-    </section>
-</main>
+<div class="copyright">
+    © 2024 MicroCrédit Pro. Tous droits réservés.
+</div>
 
 </body>
 </html>
