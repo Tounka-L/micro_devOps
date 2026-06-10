@@ -8,7 +8,7 @@
 <ul>
 {% for loan in page_obj.object_list %}
     <li>
-        <a href="{% url 'loans:loan_detail' loan.pk %}">Prêt #{{ loan.id }}</a> - {{ loan.client.get_full_name }} - {{ loan.status }} - {{ loan.montant_demande }} FCFA
+        <a href="{% url 'loans:loan_detail' loan.pk %}">Prêt #{{ loan.id }}</a> - {{ loan.client.get_full_name }} - {{ loan.get_status_display }} - {{ loan.montant_demande }} FCFA
     </li>
 {% empty %}
     <li>Aucun prêt trouvé.</li>

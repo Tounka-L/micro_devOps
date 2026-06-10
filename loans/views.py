@@ -17,7 +17,7 @@ from django.core.exceptions import ValidationError
 from django.db.models import Q, Sum
 from django.core.paginator import Paginator
 from django.utils import timezone
-from .models import Loan
+from .models import Loan, Installment
 from clients.models import Client
 
 
@@ -230,20 +230,75 @@ def validate_loan(request, pk, action):
     return redirect('loans:loan_detail', pk=loan.pk)
 
 
+def add_months(sourcedate, months):
+    import calendar
+    import datetime
+    month = sourcedate.month - 1 + months
+    year = sourcedate.year + month // 12
+    month = month % 12 + 1
+    day = min(sourcedate.day, calendar.monthrange(year, month)[1])
+    return datetime.date(year, month, day)
+
+
 @staff_member_required
 def activate_loan(request, pk):
     """
     Vue pour l'activation d'un prêt approuvé (réservé au staff).
     
     Active un prêt approuvé pour commencer le remboursement.
-    Le statut passe de APPROVED à ACTIVE.
+    Le statut passe de APPROVED à ACTIVE et génère les échéances de remboursement.
     """
     loan = get_object_or_404(Loan, pk=pk)
     
     if loan.status == 'APPROVED':
+        import datetime
+        from decimal import Decimal
+        
         loan.status = 'ACTIVE'
+        loan.date_debut = timezone.now().date()
+        loan.date_fin = add_months(loan.date_debut, loan.duree_mois)
+        
+        # Calcul des montants totaux
+        montant_total = Decimal(loan.montant_accorde or loan.montant_demande)
+        interet_total = (montant_total * Decimal(loan.taux_interet) / Decimal('100')).quantize(Decimal('0.01'))
+        
+        principal_mensuel = (montant_total / Decimal(loan.duree_mois)).quantize(Decimal('0.01'))
+        interet_mensuel = (interet_total / Decimal(loan.duree_mois)).quantize(Decimal('0.01'))
+        
+        loan.mensualite = principal_mensuel + interet_mensuel
         loan.save()
-        messages.success(request, f'Le prêt #{loan.id} est maintenant actif.')
+        
+        # Génération des échéances (Installments)
+        principal_cumule = Decimal('0.00')
+        interet_cumule = Decimal('0.00')
+        
+        installments = []
+        for i in range(1, loan.duree_mois + 1):
+            due_date = add_months(loan.date_debut, i)
+            if i == loan.duree_mois:
+                # Ajustement de la dernière échéance pour les arrondis
+                p = montant_total - principal_cumule
+                int_val = interet_total - interet_cumule
+            else:
+                p = principal_mensuel
+                int_val = interet_mensuel
+                principal_cumule += p
+                interet_cumule += int_val
+            
+            installment = Installment(
+                loan=loan,
+                numero=i,
+                due_date=due_date,
+                principal=p,
+                interests=int_val,
+                accumulated_penalties=Decimal('0.00'),
+                amount_paid=Decimal('0.00'),
+                status='UNPAID'
+            )
+            installments.append(installment)
+            
+        Installment.objects.bulk_create(installments)
+        messages.success(request, f'Le prêt #{loan.id} est maintenant actif et {loan.duree_mois} échéances ont été générées.')
     else:
         messages.error(request, 'Seuls les prêts approuvés peuvent être activés.')
     

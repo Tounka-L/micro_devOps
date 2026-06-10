@@ -7,22 +7,22 @@
 
     <div class="stat-card">
         <h3>Clients</h3>
-        <p>120</p>
+        <p>{{ stats.total_clients }}</p>
     </div>
 
     <div class="stat-card">
         <h3>Prêts Actifs</h3>
-        <p>45</p>
+        <p>{{ stats.active_loans }}</p>
     </div>
 
     <div class="stat-card">
         <h3>Remboursements</h3>
-        <p>35</p>
+        <p>{{ stats.completed_payments }}</p>
     </div>
 
     <div class="stat-card">
         <h3>Pénalités</h3>
-        <p>12</p>
+        <p>{{ stats.overdue_installments }}</p>
     </div>
 
 </div>
@@ -40,17 +40,17 @@
         </thead>
 
         <tbody>
-            <tr>
-                <td>Moussa Traoré</td>
-                <td>Demande de prêt</td>
-                <td>08/06/2026</td>
-            </tr>
-
-            <tr>
-                <td>Awa Diallo</td>
-                <td>Remboursement effectué</td>
-                <td>08/06/2026</td>
-            </tr>
+            {% for act in recent_activities %}
+                <tr>
+                    <td><a href="{% url 'clients:client_detail' act.client.pk %}">{{ act.client.get_full_name }}</a></td>
+                    <td><a href="{{ act.url }}">{{ act.action }}</a></td>
+                    <td>{{ act.date|date:"d/m/Y H:i" }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="3">Aucune activité récente.</td>
+                </tr>
+            {% endfor %}
         </tbody>
     </table>
 </div>

@@ -29,8 +29,44 @@ def logout_view(request):
 
 @login_required
 def dashboard_view(request):
+    # Statistiques réelles depuis la base de données
+    stats = {
+        'total_clients': Client.objects.count(),
+        'active_loans': Loan.objects.filter(status='ACTIVE').count(),
+        'completed_payments': Payment.objects.filter(status='COMPLETED').count(),
+        'overdue_installments': Installment.objects.filter(status='OVERDUE').count(),
+    }
+    
+    # Activités récentes: les 10 derniers prêts demandés
+    recent_loans = Loan.objects.select_related('client').order_by('-date_demande')[:10]
+    
+    # Les 10 derniers paiements
+    recent_payments = Payment.objects.select_related('loan', 'loan__client').order_by('-created_at')[:10]
+    
+    # Combiner et trier les activités récentes
+    activities = []
+    for l in recent_loans:
+        activities.append({
+            'client': l.client,
+            'action': f"Demande de prêt #{l.id} ({l.montant_demande} FCFA) - {l.get_status_display()}",
+            'date': l.date_demande,
+            'url': f"/loans/{l.id}/"
+        })
+    for p in recent_payments:
+        activities.append({
+            'client': p.loan.client,
+            'action': f"Paiement #{p.id} ({p.amount} FCFA)",
+            'date': p.created_at,
+            'url': f"/payments/{p.id}/"
+        })
+    
+    activities.sort(key=lambda x: x['date'], reverse=True)
+    recent_activities = activities[:10]
+    
     return render(request, 'authentification/dashboard.html', {
         'title': 'Tableau de bord',
+        'stats': stats,
+        'recent_activities': recent_activities,
     })
 
 def redirect_dashboard_by_role(user):

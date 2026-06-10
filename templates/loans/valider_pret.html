@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="container page-space">
+
+    <div class="card">
+
+        <h2>Validation des prêts</h2>
+
+        <table>
+
+            <tr>
+                <th>Client</th>
+                <th>Montant</th>
+                <th>Durée</th>
+                <th>Statut</th>
+                <th>Action</th>
+            </tr>
+
+            <tr>
+                <td>Moussa Traoré</td>
+                <td>500 000 FCFA</td>
+                <td>12 mois</td>
+
+                <td>
+                    <span class="badge badge-warning">
+                        En attente
+                    </span>
+                </td>
+
+                <td>
+                    <button class="btn">
+                        Approuver
+                    </button>
+
+                    <button class="btn btn-danger">
+                        Refuser
+                    </button>
+                </td>
+
+            </tr>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

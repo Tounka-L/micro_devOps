@@ -8,7 +8,7 @@
 <p><strong>Total payé :</strong> {{ total_paid }} FCFA</p>
 <ul>
 {% for payment in payments %}
-    <li><a href="{% url 'payments:payment_detail' payment.pk %}">Paiement #{{ payment.id }}</a> - {{ payment.amount }} FCFA - {{ payment.status }}</li>
+    <li><a href="{% url 'payments:payment_detail' payment.pk %}">Paiement #{{ payment.id }}</a> - {{ payment.amount }} FCFA - {{ payment.get_status_display }}</li>
 {% empty %}
     <li>Aucun paiement trouvé pour ce prêt.</li>
 {% endfor %}

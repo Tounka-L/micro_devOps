@@ -12,6 +12,7 @@
 <p><strong>Date de création :</strong> {{ client.date_creation }}</p>
 
 <h2>Prêts associés</h2>
+<p><a href="{% url 'loans:loan_create_for_client' client.pk %}" class="btn">Demander un prêt</a></p>
 {% if loans %}
     <ul>
     {% for loan in loans %}
@@ -22,5 +23,5 @@
     <p>Aucun prêt trouvé pour ce client.</p>
 {% endif %}
 
-<p><a href="{% url 'clients:client_update' client.pk %}">Modifier</a> | <a href="{% url 'clients:client_delete' client.pk %}">Supprimer</a></p>
+<p><a href="{% url 'clients:client_update' client.pk %}" class="btn" style="background: #475569;">Modifier</a> | <a href="{% url 'clients:client_delete' client.pk %}" class="btn" style="background: #b91c1c;">Supprimer</a></p>
 {% endblock %}

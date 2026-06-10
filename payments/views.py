@@ -213,7 +213,7 @@ def record_payment(request, loan_id):
             inst.status == 'PAID' 
             for inst in loan.installments.all()
         )
-        if all_paid and loan.status == 'ACTIVE':
+        if all_paid and loan.status in ['ACTIVE', 'DEFAULTED']:
             loan.status = 'COMPLETED'
             loan.save()
         

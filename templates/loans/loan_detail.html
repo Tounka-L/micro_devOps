@@ -3,14 +3,159 @@
 {% block title %}Détails du prêt{% endblock %}
 
 {% block content %}
-<h1>Détails du prêt #{{ loan.id }}</h1>
-<p><strong>Client :</strong> <a href="{% url 'clients:client_detail' client.pk %}">{{ client.get_full_name }}</a></p>
-<p><strong>Montant demandé :</strong> {{ loan.montant_demande }} FCFA</p>
-<p><strong>Montant accordé :</strong> {{ loan.montant_accorde }}</p>
-<p><strong>Durée :</strong> {{ loan.duree_mois }} mois</p>
-<p><strong>Taux d'intérêt :</strong> {{ loan.taux_interet }}%</p>
-<p><strong>Statut :</strong> {{ loan.status }}</p>
-<p><strong>Date de demande :</strong> {{ loan.date_demande }}</p>
-<p><strong>Motif :</strong> {{ loan.motif }}</p>
-<p><a href="{% url 'loans:loan_update' loan.pk %}">Modifier</a> | <a href="{% url 'loans:loan_delete' loan.pk %}">Supprimer</a></p>
+<div class="card">
+    <h1>Détails du prêt #{{ loan.id }}</h1>
+    <p><strong>Client :</strong> <a href="{% url 'clients:client_detail' client.pk %}">{{ client.get_full_name }}</a></p>
+    <p><strong>Montant demandé :</strong> {{ loan.montant_demande }} FCFA</p>
+    {% if loan.montant_accorde %}
+        <p><strong>Montant accordé :</strong> {{ loan.montant_accorde }} FCFA</p>
+    {% endif %}
+    <p><strong>Durée :</strong> {{ loan.duree_mois }} mois</p>
+    <p><strong>Taux d'intérêt :</strong> {{ loan.taux_interet }}%</p>
+    <p><strong>Statut :</strong> <span class="status {{ loan.status|lower }}">{{ loan.get_status_display }}</span></p>
+    <p><strong>Date de demande :</strong> {{ loan.date_demande|date:"d/m/Y H:i" }}</p>
+    {% if loan.date_validation %}
+        <p><strong>Date de validation :</strong> {{ loan.date_validation|date:"d/m/Y" }}</p>
+    {% endif %}
+    {% if loan.date_debut %}
+        <p><strong>Date de début :</strong> {{ loan.date_debut|date:"d/m/Y" }}</p>
+        <p><strong>Date de fin :</strong> {{ loan.date_fin|date:"d/m/Y" }}</p>
+    {% endif %}
+    {% if loan.mensualite %}
+        <p><strong>Mensualité :</strong> {{ loan.mensualite }} FCFA</p>
+    {% endif %}
+    <p><strong>Motif :</strong> {{ loan.motif }}</p>
+    {% if loan.notes %}
+        <p><strong>Notes :</strong> {{ loan.notes }}</p>
+    {% endif %}
+
+    <div class="actions">
+        {% if user.is_staff %}
+            {% if loan.status == 'PENDING' %}
+                <a href="{% url 'loans:validate_loan' loan.pk 'approve' %}" class="btn" style="background: #16a34a;">Approuver le prêt</a>
+                <a href="{% url 'loans:validate_loan' loan.pk 'reject' %}" class="btn" style="background: #dc2626;">Refuser le prêt</a>
+            {% elif loan.status == 'APPROVED' %}
+                <a href="{% url 'loans:activate_loan' loan.pk %}" class="btn">Activer le prêt</a>
+            {% endif %}
+        {% endif %}
+        
+        <a href="{% url 'loans:loan_update' loan.pk %}" class="btn" style="background: #475569;">Modifier</a>
+        <a href="{% url 'loans:loan_delete' loan.pk %}" class="btn" style="background: #b91c1c;">Supprimer</a>
+    </div>
+</div>
+
+{% if loan.status == 'ACTIVE' or loan.status == 'COMPLETED' or loan.status == 'DEFAULTED' %}
+<div class="card">
+    <h2>Échéancier de remboursement</h2>
+    {% if loan.installments.all %}
+        <table class="styled-table">
+            <thead>
+                <tr>
+                    <th>N°</th>
+                    <th>Date d'échéance</th>
+                    <th>Principal</th>
+                    <th>Intérêts</th>
+                    <th>Pénalités</th>
+                    <th>Montant payé</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inst in loan.installments.all %}
+                    <tr>
+                        <td>{{ inst.numero }}</td>
+                        <td>{{ inst.due_date|date:"d/m/Y" }}</td>
+                        <td>{{ inst.principal }} FCFA</td>
+                        <td>{{ inst.interests }} FCFA</td>
+                        <td>{{ inst.accumulated_penalties }} FCFA</td>
+                        <td>{{ inst.amount_paid }} FCFA</td>
+                        <td><span class="status {{ inst.status|lower }}">{{ inst.get_status_display }}</span></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Aucune échéance trouvée.</p>
+    {% endif %}
+</div>
+
+{% if loan.status == 'ACTIVE' or loan.status == 'DEFAULTED' %}
+<div class="card">
+    <h2>Enregistrer un remboursement</h2>
+    <form method="post" action="{% url 'payments:record_payment' loan.pk %}">
+        {% csrf_token %}
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="amount">Montant (FCFA)</label>
+                <input id="amount" name="amount" type="number" step="0.01" required placeholder="Ex: 50000">
+            </div>
+            <div class="form-group">
+                <label for="date_payment">Date de paiement</label>
+                <input id="date_payment" name="date_payment" type="date" required>
+            </div>
+            <div class="form-group">
+                <label for="payment_method">Méthode de paiement</label>
+                <select id="payment_method" name="payment_method">
+                    <option value="CASH">Espèces</option>
+                    <option value="BANK_TRANSFER">Virement bancaire</option>
+                    <option value="MOBILE_MONEY">Mobile Money</option>
+                    <option value="CHECK">Chèque</option>
+                    <option value="OTHER">Autre</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="reference">Référence de transaction</label>
+                <input id="reference" name="reference" type="text" placeholder="Ex: Ref TXN-12345">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" placeholder="Notes additionnelles..."></textarea>
+        </div>
+        <button class="btn" type="submit">Enregistrer le paiement</button>
+    </form>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var dateField = document.getElementById("date_payment");
+        if (dateField && !dateField.value) {
+            var today = new Date().toISOString().split('T')[0];
+            dateField.value = today;
+        }
+    });
+</script>
+{% endif %}
+
+<div class="card">
+    <h2>Historique des paiements</h2>
+    {% if loan.payments.all %}
+        <table class="styled-table">
+            <thead>
+                <tr>
+                    <th>Paiement ID</th>
+                    <th>Montant</th>
+                    <th>Date de paiement</th>
+                    <th>Méthode</th>
+                    <th>Référence</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in loan.payments.all %}
+                    <tr>
+                        <td><a href="{% url 'payments:payment_detail' payment.pk %}">Paiement #{{ payment.id }}</a></td>
+                        <td>{{ payment.amount }} FCFA</td>
+                        <td>{{ payment.date_payment|date:"d/m/Y" }}</td>
+                        <td>{{ payment.get_payment_method_display }}</td>
+                        <td>{{ payment.reference|default:"-" }}</td>
+                        <td><span class="status {{ payment.status|lower }}">{{ payment.get_status_display }}</span></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Aucun paiement enregistré pour ce prêt.</p>
+    {% endif %}
+</div>
+{% endif %}
 {% endblock %}

@@ -7,7 +7,7 @@
 <p><a href="{% url 'clients:client_detail' client.pk %}">Retour au client</a></p>
 <ul>
 {% for loan in loans %}
-    <li><a href="{% url 'loans:loan_detail' loan.pk %}">Prêt #{{ loan.id }}</a> - {{ loan.status }} - {{ loan.montant_demande }} FCFA</li>
+    <li><a href="{% url 'loans:loan_detail' loan.pk %}">Prêt #{{ loan.id }}</a> - {{ loan.get_status_display }} - {{ loan.montant_demande }} FCFA</li>
 {% empty %}
     <li>Aucun prêt trouvé.</li>
 {% endfor %}
