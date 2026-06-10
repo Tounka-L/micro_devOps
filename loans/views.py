@@ -6,40 +6,80 @@ Ce module définit les vues pour les opérations CRUD sur les prêts:
 - Création de demandes de prêt
 - Validation, activation et modification (staff)
 - Suppression (staff)
-- Affichage détaillé
+- Affichage détaillé avec tableau d'amortissement
 """
+
+from decimal import Decimal
+from datetime import date, timedelta
 
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.db.models import Q, Sum
 from django.core.paginator import Paginator
 from django.utils import timezone
-from .models import Loan
+from .models import Loan, Installment
 from clients.models import Client
+
+
+def _generer_echeancier(loan):
+    """
+    Génère les échéances (Installment) pour un prêt activé.
+    Supprime les anciennes échéances et recrée depuis zéro.
+    Utilise Decimal pour la précision financière.
+    """
+    # Supprimer les éventuelles anciennes échéances
+    loan.installments.all().delete()
+
+    montant = Decimal(str(loan.montant_accorde))
+    taux_annuel = Decimal(str(loan.taux_interet)) / Decimal('100')
+    taux_mensuel = taux_annuel / Decimal('12')
+    duree = int(loan.duree_mois)
+    date_debut = loan.date_debut
+
+    # Calcul de la mensualité (intérêt simple : montant réparti + intérêts fixes)
+    interet_total = montant * taux_mensuel * duree
+    principal_mensuel = (montant / duree).quantize(Decimal('0.01'))
+    interet_mensuel = (interet_total / duree).quantize(Decimal('0.01'))
+
+    installments = []
+    for i in range(1, duree + 1):
+        # Date d'échéance : date_debut + i mois (approximation 30 jours)
+        due_date = date_debut + timedelta(days=30 * i)
+
+        # Dernier versement : absorber les arrondis
+        if i == duree:
+            principal_i = montant - principal_mensuel * (duree - 1)
+        else:
+            principal_i = principal_mensuel
+
+        installments.append(Installment(
+            loan=loan,
+            numero=i,
+            due_date=due_date,
+            principal=principal_i,
+            interests=interet_mensuel,
+            accumulated_penalties=Decimal('0.00'),
+            amount_paid=Decimal('0.00'),
+            status='UNPAID',
+        ))
+
+    Installment.objects.bulk_create(installments)
 
 
 @login_required
 def loan_list(request):
     """
     Vue pour l'affichage de la liste des prêts avec recherche et filtrage.
-    
-    Fonctionnalités:
-    - Recherche par client (nom, prénom, téléphone) ou motif
-    - Filtrage par statut et client
-    - Pagination (10 prêts par page)
-    - Statistiques en temps réel (total, par statut, montant total)
     """
-    # Récupérer les paramètres de recherche et filtrage
     query = request.GET.get('q', '')
     status = request.GET.get('status', '')
     client_id = request.GET.get('client', '')
-    
-    # Base queryset avec select_related pour optimiser les requêtes
+
     loans = Loan.objects.select_related('client').all()
-    
-    # Filtrage par recherche (client ou motif)
+
     if query:
         loans = loans.filter(
             Q(client__nom__icontains=query) |
@@ -47,33 +87,31 @@ def loan_list(request):
             Q(client__telephone__icontains=query) |
             Q(motif__icontains=query)
         )
-    
-    # Filtrage par statut
+
     if status:
         loans = loans.filter(status=status)
-    
-    # Filtrage par client
+
     if client_id:
         loans = loans.filter(client_id=client_id)
-    
-    # Tri par date de demande (plus récent en premier)
+
     loans = loans.order_by('-date_demande')
-    
-    # Pagination (10 prêts par page)
+
     paginator = Paginator(loans, 10)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
-    
-    # Calcul des statistiques en temps réel
+
     stats = {
         'total': Loan.objects.count(),
         'pending': Loan.objects.filter(status='PENDING').count(),
         'approved': Loan.objects.filter(status='APPROVED').count(),
         'active': Loan.objects.filter(status='ACTIVE').count(),
         'completed': Loan.objects.filter(status='COMPLETED').count(),
-        'total_amount': Loan.objects.aggregate(Sum('montant_accorde'))['montant_accorde__sum'] or 0,
+        'rejected': Loan.objects.filter(status='REJECTED').count(),
+        'total_amount': Loan.objects.filter(
+            status__in=['ACTIVE', 'COMPLETED']
+        ).aggregate(Sum('montant_accorde'))['montant_accorde__sum'] or 0,
     }
-    
+
     context = {
         'page_obj': page_obj,
         'query': query,
@@ -82,7 +120,7 @@ def loan_list(request):
         'status_choices': Loan.STATUS_CHOICES,
         'stats': stats,
     }
-    
+
     return render(request, 'loans/loan_list.html', context)
 
 
@@ -90,20 +128,13 @@ def loan_list(request):
 def loan_create(request, client_id=None):
     """
     Vue pour la création d'une nouvelle demande de prêt.
-    
-    Gère:
-    - Pré-remplissage du client si client_id fourni
-    - Création du prêt avec statut PENDING
-    - Validation des données
     """
-    # Pré-remplir le client si fourni dans l'URL
     if client_id:
         client = get_object_or_404(Client, pk=client_id)
     else:
         client = None
-    
+
     if request.method == 'POST':
-        # Récupération des données du formulaire
         loan_data = {
             'client_id': request.POST.get('client'),
             'montant_demande': request.POST.get('montant_demande'),
@@ -111,56 +142,79 @@ def loan_create(request, client_id=None):
             'taux_interet': request.POST.get('taux_interet'),
             'motif': request.POST.get('motif'),
         }
-        
+
         try:
-            # Récupération du client et création du prêt
-            client = Client.objects.get(pk=loan_data['client_id'])
+            client_obj = Client.objects.get(pk=loan_data['client_id'])
             loan = Loan(
-                client=client,
-                montant_demande=loan_data['montant_demande'],
-                duree_mois=loan_data['duree_mois'],
-                taux_interet=loan_data['taux_interet'],
+                client=client_obj,
+                montant_demande=Decimal(loan_data['montant_demande']),
+                duree_mois=int(loan_data['duree_mois']),
+                taux_interet=Decimal(loan_data['taux_interet']),
                 motif=loan_data['motif'],
-                status='PENDING'  # Les nouvelles demandes sont en attente
+                status='PENDING',
             )
-            loan.full_clean()  # Validation du modèle
+            loan.full_clean()
             loan.save()
-            messages.success(request, f'La demande de prêt pour {client.get_full_name()} a été soumise avec succès.')
+            messages.success(
+                request,
+                f'La demande de prêt pour {client_obj.get_full_name()} a été soumise avec succès.'
+            )
             return redirect('loans:loan_detail', pk=loan.pk)
-        except (Client.DoesNotExist, ValidationError) as e:
-            messages.error(request, f'Erreur lors de la création du prêt: {str(e)}')
-    else:
-        # Préparation des données initiales pour le formulaire
-        initial_data = {}
-        if client:
-            initial_data['client'] = client.pk
-    
+        except Client.DoesNotExist:
+            messages.error(request, 'Client introuvable.')
+        except (ValidationError, Exception) as e:
+            messages.error(request, f'Erreur lors de la création du prêt : {str(e)}')
+
     context = {
         'clients': Client.objects.all().order_by('nom', 'prenom'),
         'client': client,
         'title': 'Nouvelle demande de prêt',
     }
-    
+
     return render(request, 'loans/loan_form.html', context)
 
 
 @login_required
 def loan_detail(request, pk):
     """
-    Vue pour l'affichage détaillé d'un prêt.
-    
-    Affiche:
-    - Informations complètes du prêt
-    - Informations du client associé
+    Vue pour l'affichage détaillé d'un prêt avec tableau d'amortissement.
     """
     loan = get_object_or_404(Loan.objects.select_related('client'), pk=pk)
-    
+    installments = loan.installments.all().order_by('numero')
+    payments = loan.payments.all().order_by('-date_payment')
+
+    # Mise à jour des pénalités de retard
+    today = timezone.now().date()
+    taux_penalite_jour = Decimal('0.001')  # 0.1% par jour par défaut
+    for inst in installments:
+        if inst.status in ('UNPAID', 'PARTIAL', 'OVERDUE') and inst.due_date < today:
+            jours_retard = (today - inst.due_date).days
+            base = inst.principal + inst.interests - inst.amount_paid
+            if base > 0:
+                inst.accumulated_penalties = (base * taux_penalite_jour * jours_retard).quantize(Decimal('0.01'))
+                Installment.objects.filter(pk=inst.pk).update(
+                    accumulated_penalties=inst.accumulated_penalties,
+                    status='OVERDUE'
+                )
+
+    # Recalcul après mise à jour
+    installments = loan.installments.all().order_by('numero')
+    total_du = sum(i.total_due for i in installments)
+    total_paye = sum(i.amount_paid for i in installments)
+    total_penalites = sum(i.accumulated_penalties for i in installments)
+
     context = {
-        'loan': loan,
+        'pret': loan,
         'client': loan.client,
-        'title': f'Détails du prêt #{loan.id}',
+        'installments': installments,
+        'payments': payments,
+        'total_du': total_du,
+        'total_paye': total_paye,
+        'total_penalites': total_penalites,
+        'reste_a_payer': total_du - total_paye,
+        'title': f'Prêt #{loan.id}',
     }
-    
+
     return render(request, 'loans/loan_detail.html', context)
 
 
@@ -168,84 +222,79 @@ def loan_detail(request, pk):
 def loan_update(request, pk):
     """
     Vue pour la modification d'un prêt (réservé au staff).
-    
-    Permet de modifier:
-    - Le montant accordé
-    - Le taux d'intérêt
-    - Les notes
     """
     loan = get_object_or_404(Loan, pk=pk)
-    
+
     if request.method == 'POST':
-        # Mise à jour des champs modifiables
         loan.montant_accorde = request.POST.get('montant_accorde')
         loan.taux_interet = request.POST.get('taux_interet')
         loan.notes = request.POST.get('notes', '')
-        
+
         try:
             loan.full_clean()
             loan.save()
             messages.success(request, f'Le prêt #{loan.id} a été mis à jour avec succès.')
             return redirect('loans:loan_detail', pk=loan.pk)
         except ValidationError as e:
-            messages.error(request, f'Erreur lors de la mise à jour: {str(e)}')
-    
+            messages.error(request, f'Erreur lors de la mise à jour : {str(e)}')
+
     context = {
-        'loan': loan,
+        'pret': loan,
         'title': f'Modifier le prêt #{loan.id}',
     }
-    
+
     return render(request, 'loans/loan_form.html', context)
 
 
 @staff_member_required
 def validate_loan(request, pk, action):
     """
-    Vue pour la validation ou le rejet d'une demande de prêt (réservé au staff).
-    
-    Actions possibles:
-    - approve: Approuve le prêt (statut APPROVED)
-    - reject: Refuse le prêt (statut REJECTED)
-    
-    Note: Seuls les prêts en attente (PENDING) peuvent être validés/refusés.
+    Vue pour la validation ou le rejet d'une demande de prêt.
     """
     loan = get_object_or_404(Loan, pk=pk)
-    
+
     if loan.status == 'PENDING':
         if action == 'approve':
-            # Approuver le prêt
             loan.status = 'APPROVED'
-            loan.montant_accorde = loan.montant_demande  # Par défaut, accorde le montant demandé
+            loan.montant_accorde = loan.montant_demande
             loan.date_validation = timezone.now()
+            loan.save()
             messages.success(request, f'Le prêt #{loan.id} a été approuvé.')
         elif action == 'reject':
-            # Refuser le prêt
             loan.status = 'REJECTED'
+            loan.save()
             messages.warning(request, f'Le prêt #{loan.id} a été refusé.')
-        loan.save()
+        else:
+            messages.error(request, 'Action inconnue.')
     else:
         messages.error(request, 'Ce prêt ne peut plus être modifié.')
-    
+
     return redirect('loans:loan_detail', pk=loan.pk)
 
 
 @staff_member_required
 def activate_loan(request, pk):
     """
-    Vue pour l'activation d'un prêt approuvé (réservé au staff).
-    
-    Active un prêt approuvé pour commencer le remboursement.
-    Le statut passe de APPROVED à ACTIVE.
+    Vue pour l'activation d'un prêt approuvé.
+    Génère automatiquement le tableau d'amortissement.
     """
     loan = get_object_or_404(Loan, pk=pk)
-    
+
     if loan.status == 'APPROVED':
         loan.status = 'ACTIVE'
+        loan.date_debut = timezone.now().date()
+        loan.date_fin = loan.date_debut + timedelta(days=loan.duree_mois * 30)
         loan.save()
-        messages.success(request, f'Le prêt #{loan.id} est maintenant actif.')
+        # Génération du tableau d'amortissement
+        _generer_echeancier(loan)
+        messages.success(
+            request,
+            f'Le prêt #{loan.id} est maintenant actif. '
+            f'{loan.duree_mois} échéance(s) générée(s).'
+        )
     else:
         messages.error(request, 'Seuls les prêts approuvés peuvent être activés.')
-    
+
     return redirect('loans:loan_detail', pk=loan.pk)
 
 
@@ -253,25 +302,21 @@ def activate_loan(request, pk):
 def loan_delete(request, pk):
     """
     Vue pour la suppression d'un prêt (réservé au staff).
-    
-    Gère:
-    - Affichage de la confirmation (GET)
-    - Traitement de la suppression (POST)
     """
     loan = get_object_or_404(Loan, pk=pk)
-    
+
     if request.method == 'POST':
         loan_id = loan.id
         client_name = loan.client.get_full_name()
         loan.delete()
         messages.success(request, f'Le prêt #{loan_id} de {client_name} a été supprimé.')
         return redirect('loans:loan_list')
-    
+
     context = {
-        'loan': loan,
+        'pret': loan,
         'title': f'Supprimer le prêt #{loan.id}',
     }
-    
+
     return render(request, 'loans/loan_confirm_delete.html', context)
 
 
@@ -279,17 +324,14 @@ def loan_delete(request, pk):
 def client_loans(request, client_id):
     """
     Vue pour afficher tous les prêts d'un client spécifique.
-    
-    Affiche l'historique complet des prêts d'un client,
-    triés par date de demande décroissante.
     """
     client = get_object_or_404(Client, pk=client_id)
     loans = client.loans.all().order_by('-date_demande')
-    
+
     context = {
         'client': client,
         'loans': loans,
         'title': f'Prêts de {client.get_full_name()}',
     }
-    
+
     return render(request, 'loans/client_loans.html', context)

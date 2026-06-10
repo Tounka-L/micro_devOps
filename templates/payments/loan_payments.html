@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Paiements du prêt #{{ pret.pk }}{% endblock %}
+{% block page_title %}Historique des paiements{% endblock %}
+{% block breadcrumb %}
+  <span>›</span> <a href="{% url 'loans:loan_detail' pret.pk %}">Prêt #{{ pret.pk }}</a>
+  <span>›</span> <span>Paiements</span>
+{% endblock %}
+
+{% block header_actions %}
+  <a href="{% url 'loans:loan_detail' pret.pk %}" class="btn btn-outline">← Retour au prêt</a>
+{% endblock %}
+
+{% block content %}
+<div class="card mb-20">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <div>
+      <div style="font-size:14px;color:var(--clr-text-muted);">Prêt associé</div>
+      <div style="font-size:20px;font-weight:700;">Prêt #{{ pret.pk }} — {{ client.get_full_name }}</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:14px;color:var(--clr-text-muted);">Total remboursé</div>
+      <div style="font-size:24px;font-weight:800;color:var(--clr-primary);">{{ total_paid|floatformat:0 }} FCFA</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  {% if payments %}
+  <div class="table-container">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>N° Paiement</th>
+          <th>Date</th>
+          <th>Montant</th>
+          <th>Mode</th>
+          <th>Référence</th>
+          <th>Agent</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for payment in payments %}
+        <tr>
+          <td style="font-weight:600;">#{{ payment.pk }}</td>
+          <td>{{ payment.date_payment|date:"d/m/Y" }}</td>
+          <td class="amount-cell" style="color:var(--clr-primary);font-weight:700;">+{{ payment.amount|floatformat:0 }}</td>
+          <td>{{ payment.get_payment_method_display }}</td>
+          <td>{{ payment.reference|default:"—" }}</td>
+          <td>{{ payment.agent.get_full_name|default:payment.agent.username }}</td>
+          <td>
+            <div class="table-actions">
+              <a href="{% url 'payments:payment_detail' payment.pk %}" class="btn btn-ghost btn-sm">👁️</a>
+              <a href="{% url 'payments:payment_receipt' payment.pk %}" class="btn btn-ghost btn-sm" style="color:var(--clr-gold);">🖨️</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">💰</div>
+    <div class="empty-title">Aucun paiement</div>
+    <div class="empty-desc">Aucun remboursement n'a encore été enregistré pour ce prêt.</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

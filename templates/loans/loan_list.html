@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Prêts{% endblock %}
+{% block page_title %}Prêts{% endblock %}
+{% block breadcrumb %}<span>›</span> <span>Liste</span>{% endblock %}
+
+{% block header_actions %}
+  <a href="{% url 'loans:loan_create' %}" class="btn btn-primary">📋 Nouvelle demande</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Stat Cards ─────────────────────────────────────────── -->
+<div class="stats-grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));">
+  <div class="stat-card gold">
+    <div class="stat-icon">📋</div>
+    <div class="stat-content">
+      <div class="stat-value">{{ stats.total }}</div>
+      <div class="stat-label">Total</div>
+    </div>
+  </div>
+  <div class="stat-card" style="border-color:rgba(249,115,22,.3);">
+    <div class="stat-icon" style="background:rgba(249,115,22,.12);">⏳</div>
+    <div class="stat-content">
+      <div class="stat-value" style="color:var(--clr-warning);">{{ stats.pending }}</div>
+      <div class="stat-label">En attente</div>
+    </div>
+  </div>
+  <div class="stat-card primary">
+    <div class="stat-icon">✅</div>
+    <div class="stat-content">
+      <div class="stat-value">{{ stats.active }}</div>
+      <div class="stat-label">Actifs</div>
+    </div>
+  </div>
+  <div class="stat-card" style="border-color:rgba(100,116,139,.3);">
+    <div class="stat-icon" style="background:rgba(100,116,139,.12);">🏁</div>
+    <div class="stat-content">
+      <div class="stat-value" style="color:var(--clr-text-muted);">{{ stats.completed }}</div>
+      <div class="stat-label">Terminés</div>
+    </div>
+  </div>
+  <div class="stat-card danger">
+    <div class="stat-icon">❌</div>
+    <div class="stat-content">
+      <div class="stat-value">{{ stats.rejected }}</div>
+      <div class="stat-label">Refusés</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Filters ─────────────────────────────────────────────── -->
+<div class="card mb-20">
+  <form method="get">
+    <div class="filters-bar">
+      <div class="search-bar" style="flex:1;max-width:380px;">
+        <span class="search-icon">🔍</span>
+        <input type="text" name="q" value="{{ query }}" placeholder="Client, téléphone, motif…" autocomplete="off">
+      </div>
+      <select name="status" class="form-control" style="width:180px;" onchange="this.form.submit()">
+        <option value="">Tous les statuts</option>
+        {% for code, label in status_choices %}
+          <option value="{{ code }}" {% if status == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-outline">Filtrer</button>
+      {% if query or status %}
+        <a href="{% url 'loans:loan_list' %}" class="btn btn-ghost">✕ Réinitialiser</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<!-- ── Table ──────────────────────────────────────────────── -->
+<div class="card">
+  {% if page_obj.object_list %}
+  <div class="table-container">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Client</th>
+          <th>Montant demandé</th>
+          <th>Montant accordé</th>
+          <th>Durée</th>
+          <th>Taux</th>
+          <th>Statut</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pret in page_obj.object_list %}
+        <tr>
+          <td style="color:var(--clr-text-soft);font-size:12px;">#{{ pret.pk }}</td>
+          <td>
+            <a href="{% url 'clients:client_detail' pret.client.pk %}" style="font-weight:600;color:var(--clr-text);">
+              {{ pret.client.get_full_name }}
+            </a>
+            <div style="font-size:12px;color:var(--clr-text-muted);">{{ pret.client.telephone }}</div>
+          </td>
+          <td class="amount-cell">{{ pret.montant_demande|floatformat:0 }} FCFA</td>
+          <td class="amount-cell">
+            {% if pret.montant_accorde %}{{ pret.montant_accorde|floatformat:0 }} FCFA
+            {% else %}<span style="color:var(--clr-text-soft);">—</span>{% endif %}
+          </td>
+          <td>{{ pret.duree_mois }} mois</td>
+          <td>{{ pret.taux_interet }}%</td>
+          <td><span class="badge badge-{{ pret.status|lower }}">{{ pret.get_status_display }}</span></td>
+          <td style="font-size:13px;color:var(--clr-text-muted);">{{ pret.date_demande|date:"d/m/Y" }}</td>
+          <td>
+            <div class="table-actions">
+              <a href="{% url 'loans:loan_detail' pret.pk %}" class="btn btn-ghost btn-sm" title="Voir">👁️</a>
+              {% if user.is_staff and pret.status == 'PENDING' %}
+                <a href="{% url 'loans:validate_loan' pret.pk 'approve' %}" class="btn btn-ghost btn-sm" style="color:var(--clr-primary);" title="Approuver">✅</a>
+                <a href="{% url 'loans:validate_loan' pret.pk 'reject' %}" class="btn btn-ghost btn-sm" style="color:var(--clr-danger);" title="Refuser">❌</a>
+              {% endif %}
+              {% if user.is_staff and pret.status == 'APPROVED' %}
+                <a href="{% url 'loans:activate_loan' pret.pk %}" class="btn btn-ghost btn-sm" style="color:var(--clr-gold);" title="Activer">🚀</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status %}&status={{ status }}{% endif %}" class="page-link">‹</a>
+    {% else %}
+      <span class="page-link disabled">‹</span>
+    {% endif %}
+    {% for i in page_obj.paginator.page_range %}
+      {% if page_obj.number == i %}
+        <span class="page-link active">{{ i }}</span>
+      {% elif i > page_obj.number|add:"-3" and i < page_obj.number|add:"3" %}
+        <a href="?page={{ i }}{% if query %}&q={{ query }}{% endif %}{% if status %}&status={{ status }}{% endif %}" class="page-link">{{ i }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status %}&status={{ status }}{% endif %}" class="page-link">›</a>
+    {% else %}
+      <span class="page-link disabled">›</span>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📋</div>
+    <div class="empty-title">Aucun prêt trouvé</div>
+    <div class="empty-desc">
+      {% if query or status %}Aucun résultat. <a href="{% url 'loans:loan_list' %}">Réinitialiser</a>
+      {% else %}Créez la première demande de prêt.{% endif %}
+    </div>
+    {% if not query and not status %}
+      <a href="{% url 'loans:loan_create' %}" class="btn btn-primary mt-16">📋 Nouvelle demande</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

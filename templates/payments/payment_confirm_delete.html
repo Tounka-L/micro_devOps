@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Supprimer le paiement #{{ payment.pk }}{% endblock %}
+{% block page_title %}Supprimer un paiement{% endblock %}
+{% block breadcrumb %}
+  <span>›</span> <a href="{% url 'payments:payment_list' %}">Paiements</a>
+  <span>›</span> <span>Supprimer</span>
+{% endblock %}
+
+{% block content %}
+<div class="confirm-card">
+  <div class="card">
+    <div style="text-align:center;padding:8px 0 20px;">
+      <div class="danger-icon">⚠️</div>
+      <h2 style="font-size:22px;margin-bottom:8px;">Confirmer l'annulation du paiement</h2>
+      <p style="color:var(--clr-text-muted);font-size:15px;">
+        Vous êtes sur le point de supprimer / annuler le paiement suivant :
+      </p>
+      <div style="margin:20px 0;padding:16px;background:var(--clr-danger-glow);border:1px solid rgba(239,68,68,.3);border-radius:var(--radius-md);">
+        <div style="font-size:20px;font-weight:700;">Paiement #{{ payment.pk }}</div>
+        <div style="color:var(--clr-text-muted);font-size:14px;margin-top:4px;">
+          {{ payment.amount|floatformat:0 }} FCFA pour le Prêt #{{ payment.loan.pk }}
+        </div>
+        <div style="font-size:13px;color:var(--clr-text-soft);margin-top:4px;">
+          Reçu de : {{ payment.loan.client.get_full_name }}
+        </div>
+      </div>
+      <p style="color:var(--clr-danger);font-size:13px;font-weight:600;">
+        ⚠️ Cette action est irréversible. Les échéances du prêt seront recalculées en conséquence.
+      </p>
+    </div>
+    <form method="post" style="display:flex;gap:12px;justify-content:center;">
+      {% csrf_token %}
+      <a href="{% url 'payments:payment_detail' payment.pk %}" class="btn btn-outline">← Annuler</a>
+      <button type="submit" class="btn btn-danger">🗑️ Confirmer la suppression</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

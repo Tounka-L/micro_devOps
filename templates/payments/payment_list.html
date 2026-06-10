@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Paiements{% endblock %}
+{% block page_title %}Paiements{% endblock %}
+{% block breadcrumb %}<span>›</span> <span>Liste</span>{% endblock %}
+
+{% block content %}
+
+<!-- ── Stats Strip ────────────────────────────────────────── -->
+<div style="display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap;">
+  <div style="background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:var(--radius-md);padding:12px 20px;display:flex;align-items:center;gap:10px;">
+    <span style="color:var(--clr-primary);font-size:20px;">💰</span>
+    <div>
+      <div style="font-size:20px;font-weight:700;color:var(--clr-primary);">{{ total_amount|default:0|floatformat:0 }} FCFA</div>
+      <div style="font-size:12px;color:var(--clr-text-muted);">Total encaissé ({{ page_obj.paginator.count }} paiements)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Filters ─────────────────────────────────────────────── -->
+<div class="card mb-20">
+  <form method="get">
+    <div class="filters-bar">
+      <div class="search-bar" style="flex:1;max-width:380px;">
+        <span class="search-icon">🔍</span>
+        <input type="text" name="q" value="{{ query }}" placeholder="Client ou Prêt #" autocomplete="off">
+      </div>
+      <input type="date" name="date_from" value="{{ date_from }}" class="form-control" style="width:160px;" placeholder="Du">
+      <input type="date" name="date_to" value="{{ date_to }}" class="form-control" style="width:160px;" placeholder="Au">
+      <button type="submit" class="btn btn-outline">Filtrer</button>
+      {% if query or date_from or date_to %}
+        <a href="{% url 'payments:payment_list' %}" class="btn btn-ghost">✕ Réinitialiser</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<!-- ── Table ──────────────────────────────────────────────── -->
+<div class="card">
+  {% if page_obj.object_list %}
+  <div class="table-container">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Prêt</th>
+          <th>Client</th>
+          <th>Montant</th>
+          <th>Date</th>
+          <th>Mode</th>
+          <th>Agent</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for payment in page_obj.object_list %}
+        <tr>
+          <td style="color:var(--clr-text-soft);font-size:12px;">#{{ payment.pk }}</td>
+          <td>
+            <a href="{% url 'loans:loan_detail' payment.loan.pk %}" style="font-weight:600;">Prêt #{{ payment.loan.pk }}</a>
+          </td>
+          <td>{{ payment.loan.client.get_full_name }}</td>
+          <td class="amount-cell" style="color:var(--clr-primary);font-weight:700;">+{{ payment.amount|floatformat:0 }} FCFA</td>
+          <td>{{ payment.date_payment|date:"d/m/Y" }}</td>
+          <td>{{ payment.get_payment_method_display }}</td>
+          <td style="font-size:13px;color:var(--clr-text-muted);">{{ payment.agent.get_full_name|default:payment.agent.username }}</td>
+          <td>
+            <div class="table-actions">
+              <a href="{% url 'payments:payment_detail' payment.pk %}" class="btn btn-ghost btn-sm" title="Voir détails">👁️</a>
+              <a href="{% url 'payments:payment_receipt' payment.pk %}" class="btn btn-ghost btn-sm" title="Reçu" style="color:var(--clr-gold);">🖨️</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}" class="page-link">‹</a>
+    {% else %}
+      <span class="page-link disabled">‹</span>
+    {% endif %}
+    {% for i in page_obj.paginator.page_range %}
+      {% if page_obj.number == i %}
+        <span class="page-link active">{{ i }}</span>
+      {% elif i > page_obj.number|add:"-3" and i < page_obj.number|add:"3" %}
+        <a href="?page={{ i }}{% if query %}&q={{ query }}{% endif %}" class="page-link">{{ i }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}" class="page-link">›</a>
+    {% else %}
+      <span class="page-link disabled">›</span>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">💰</div>
+    <div class="empty-title">Aucun paiement trouvé</div>
+    <div class="empty-desc">
+      {% if query or date_from or date_to %}Aucun résultat. <a href="{% url 'payments:payment_list' %}">Réinitialiser</a>
+      {% else %}Les paiements enregistrés apparaîtront ici.{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

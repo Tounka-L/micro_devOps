@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Supprimer le prêt #{{ pret.pk }}{% endblock %}
+{% block page_title %}Supprimer un prêt{% endblock %}
+{% block breadcrumb %}
+  <span>›</span> <a href="{% url 'loans:loan_list' %}">Prêts</a>
+  <span>›</span> <span>Supprimer</span>
+{% endblock %}
+
+{% block content %}
+<div class="confirm-card">
+  <div class="card">
+    <div style="text-align:center;padding:8px 0 20px;">
+      <div class="danger-icon">⚠️</div>
+      <h2 style="font-size:22px;margin-bottom:8px;">Confirmer la suppression</h2>
+      <p style="color:var(--clr-text-muted);font-size:15px;">
+        Vous êtes sur le point de supprimer définitivement le prêt :
+      </p>
+      <div style="margin:20px 0;padding:16px;background:var(--clr-danger-glow);border:1px solid rgba(239,68,68,.3);border-radius:var(--radius-md);">
+        <div style="font-size:20px;font-weight:700;">Prêt #{{ pret.pk }} — {{ pret.client.get_full_name }}</div>
+        <div style="color:var(--clr-text-muted);font-size:14px;margin-top:4px;">{{ pret.montant_demande|floatformat:0 }} FCFA · {{ pret.get_status_display }}</div>
+      </div>
+      <p style="color:var(--clr-danger);font-size:13px;font-weight:600;">
+        ⚠️ Cette action est irréversible. Tous les paiements et échéances associés seront également supprimés.
+      </p>
+    </div>
+    <form method="post" style="display:flex;gap:12px;justify-content:center;">
+      {% csrf_token %}
+      <a href="{% url 'loans:loan_detail' pret.pk %}" class="btn btn-outline">← Annuler</a>
+      <button type="submit" class="btn btn-danger">🗑️ Supprimer définitivement</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,136 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Système de gestion de micro-crédit — Suivi des prêts, clients et remboursements">
+  <title>{% block title %}MicroCredit Pro{% endblock %} | MicroCredit Pro</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💳</text></svg>">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Sidebar Overlay (mobile) -->
+<div id="sidebar-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;transition:.3s;"></div>
+<style>#sidebar-overlay.active{display:block!important;}</style>
+
+<div class="app-shell">
+
+  <!-- ════ SIDEBAR ════ -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Brand -->
+    <div class="sidebar-brand">
+      <div class="brand-icon">💳</div>
+      <div class="brand-text">
+        <span class="brand-name">MicroCrédit</span>
+        <span class="brand-sub">Pro v1.0</span>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+
+      <span class="nav-section-label">Principal</span>
+
+      <a href="{% url 'dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+        <span class="nav-icon">📊</span>
+        Tableau de bord
+      </a>
+
+      <span class="nav-section-label">Gestion</span>
+
+      <a href="{% url 'clients:client_list' %}" class="nav-item {% if 'clients' in request.resolver_match.app_names %}active{% endif %}">
+        <span class="nav-icon">👥</span>
+        Clients
+      </a>
+
+      <a href="{% url 'loans:loan_list' %}" class="nav-item {% if 'loans' in request.resolver_match.app_names %}active{% endif %}">
+        <span class="nav-icon">📋</span>
+        Prêts
+        {% if pending_loans_count %}<span class="nav-badge">{{ pending_loans_count }}</span>{% endif %}
+      </a>
+
+      <a href="{% url 'payments:payment_list' %}" class="nav-item {% if 'payments' in request.resolver_match.app_names %}active{% endif %}">
+        <span class="nav-icon">💰</span>
+        Paiements
+      </a>
+
+      {% if user.role == 'ADMIN' or user.is_staff %}
+      <span class="nav-section-label">Administration</span>
+      <a href="/admin/" class="nav-item">
+        <span class="nav-icon">⚙️</span>
+        Admin Django
+      </a>
+      {% endif %}
+
+    </nav>
+
+    <!-- User Info -->
+    <div class="sidebar-user">
+      <div class="user-avatar">{{ user.username|first|upper }}</div>
+      <div class="user-info">
+        <div class="user-name">{{ user.get_full_name|default:user.username }}</div>
+        <div class="user-role">{{ user.get_role_display|default:"Utilisateur" }}</div>
+      </div>
+      <a href="{% url 'logout' %}" class="user-logout" title="Déconnexion">🚪</a>
+    </div>
+
+  </aside>
+  <!-- ════ END SIDEBAR ════ -->
+
+  <!-- ════ MAIN ════ -->
+  <main class="main-content">
+
+    <!-- Top Header -->
+    <header class="top-header">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="menu-toggle" id="menu-toggle" aria-label="Menu">☰</button>
+        <div class="page-title-area">
+          <div class="page-title">{% block page_title %}Tableau de bord{% endblock %}</div>
+          <div class="page-breadcrumb">
+            <a href="{% url 'dashboard' %}">🏠 Accueil</a>
+            {% block breadcrumb %}{% endblock %}
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        {% block header_actions %}{% endblock %}
+      </div>
+    </header>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="messages-container">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}" data-auto-dismiss>
+          <span>
+            {% if message.tags == 'success' %}✅
+            {% elif message.tags == 'error' %}❌
+            {% elif message.tags == 'warning' %}⚠️
+            {% else %}ℹ️
+            {% endif %}
+          </span>
+          {{ message }}
+          <button class="alert-close" style="margin-left:auto;background:none;border:none;cursor:pointer;color:inherit;font-size:16px;">✕</button>
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Page Content -->
+    <div class="page-content">
+      {% block content %}{% endblock %}
+    </div>
+
+  </main>
+  <!-- ════ END MAIN ════ -->
+
+</div>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

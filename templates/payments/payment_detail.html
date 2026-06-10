@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Détail Paiement #{{ payment.pk }}{% endblock %}
+{% block page_title %}Détail du Paiement{% endblock %}
+{% block breadcrumb %}
+  <span>›</span> <a href="{% url 'payments:payment_list' %}">Paiements</a>
+  <span>›</span> <span>#{{ payment.pk }}</span>
+{% endblock %}
+
+{% block header_actions %}
+  <a href="{% url 'payments:payment_receipt' payment.pk %}" class="btn btn-primary" target="_blank">🖨️ Imprimer le reçu</a>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:800px;margin:0 auto;">
+  <div class="card">
+    <div class="card-header" style="border-bottom:none;padding-bottom:0;">
+      <span class="card-title">Informations de la transaction</span>
+      <span class="badge badge-paid">Validé</span>
+    </div>
+
+    <!-- Amount Block -->
+    <div style="text-align:center;padding:40px 20px;">
+      <div style="font-size:14px;color:var(--clr-text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Montant encaissé</div>
+      <div style="font-size:48px;font-weight:800;color:var(--clr-primary);font-family:'Outfit',sans-serif;line-height:1;">
+        {{ payment.amount|floatformat:0 }} <span style="font-size:24px;">FCFA</span>
+      </div>
+      <div style="font-size:14px;color:var(--clr-text-soft);margin-top:12px;">Le {{ payment.date_payment|date:"l d F Y" }}</div>
+    </div>
+
+    <div class="divider" style="margin:0;"></div>
+
+    <!-- Details Grid -->
+    <div class="detail-grid" style="padding:24px;">
+      <div class="detail-item">
+        <span class="detail-label">N° de Transaction</span>
+        <span class="detail-value font-mono">#{{ payment.pk }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Prêt associé</span>
+        <span class="detail-value"><a href="{% url 'loans:loan_detail' pret.pk %}">Prêt #{{ pret.pk }}</a></span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Client</span>
+        <span class="detail-value"><a href="{% url 'clients:client_detail' client.pk %}">{{ client.get_full_name }}</a></span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Mode de paiement</span>
+        <span class="detail-value">{{ payment.get_payment_method_display }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Agent traitant</span>
+        <span class="detail-value">{{ payment.agent.get_full_name|default:payment.agent.username }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Référence</span>
+        <span class="detail-value">{{ payment.reference|default:"—" }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Imputation -->
+  <div class="card mt-20">
+    <div class="card-header">
+      <span class="card-title">Échéances impactées (Approximation)</span>
+    </div>
+    <div class="table-container">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>N° Échéance</th>
+            <th>Date prévue</th>
+            <th>Total Dû</th>
+            <th>Reste à payer actuel</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for inst in installments %}
+          <tr>
+            <td style="font-weight:600;">{{ inst.numero }}</td>
+            <td>{{ inst.due_date|date:"d/m/Y" }}</td>
+            <td class="amount-cell">{{ inst.total_due|floatformat:0 }}</td>
+            <td class="amount-cell" style="color:{% if inst.remaining_amount == 0 %}var(--clr-primary){% else %}var(--clr-gold){% endif %};">
+              {{ inst.remaining_amount|floatformat:0 }}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" style="text-align:center;color:var(--clr-text-soft);">Impossible de lier précisément aux échéances.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

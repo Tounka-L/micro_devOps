@@ -1,0 +1,190 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MicroCrédit Pro — Le logiciel complet de gestion de micro-finance">
+  <title>Accueil | MicroCrédit Pro</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <style>
+    .landing-page {
+      background: linear-gradient(135deg, rgba(13,31,45,0.9) 0%, rgba(15,23,42,0.85) 50%, rgba(7,20,34,0.9) 100%),
+                  url("{% static 'img/hero-bg.webp' %}") center/cover no-repeat;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .landing-page::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(16,185,129,.12) 0%, transparent 70%);
+      top: -100px; left: -100px;
+      pointer-events: none;
+    }
+
+    .landing-page::after {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(245,158,11,.08) 0%, transparent 70%);
+      bottom: -100px; right: -100px;
+      pointer-events: none;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 48px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .nav-brand {
+      display: flex; align-items: center; gap: 12px;
+      font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 800;
+      color: #fff;
+    }
+
+    .nav-icon {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--clr-primary), var(--clr-primary-dark));
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      box-shadow: var(--shadow-glow-primary);
+    }
+
+    .hero-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 24px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .hero-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 24px;
+      max-width: 800px;
+      background: linear-gradient(to right, #fff, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 18px;
+      color: var(--clr-text-muted);
+      max-width: 600px;
+      margin-bottom: 40px;
+      line-height: 1.6;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      max-width: 1000px;
+      margin: 60px auto 0;
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-lg);
+      padding: 32px 24px;
+      backdrop-filter: blur(10px);
+      transition: transform 0.3s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(16,185,129,.3);
+    }
+
+    .feature-icon {
+      font-size: 32px;
+      margin-bottom: 16px;
+    }
+
+    .feature-card h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .feature-card p {
+      font-size: 14px;
+      color: var(--clr-text-muted);
+    }
+
+    @media (max-width: 768px) {
+      .navbar { padding: 20px; }
+      .hero-title { font-size: 36px; }
+      .features-grid { grid-template-columns: 1fr; margin-top: 40px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="landing-page">
+    
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="nav-brand">
+        MicroCrédit Pro
+      </div>
+      <div>
+        <a href="{% url 'login' %}" class="btn btn-primary btn-lg">Accéder à mon espace →</a>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <main class="hero-section">
+      <h1 class="hero-title">Gérez vos micro-crédits en toute simplicité</h1>
+      <p class="hero-subtitle">
+        Une plateforme complète, moderne et sécurisée pour suivre vos clients, automatiser les tableaux d'amortissement et sécuriser vos recouvrements.
+      </p>
+      
+      <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+        <a href="{% url 'login' %}" class="btn btn-gold btn-lg" style="font-size: 18px; padding: 16px 36px;">
+          Se connecter
+        </a>
+        <a href="{% url 'register' %}" class="btn btn-primary btn-lg" style="font-size: 18px; padding: 16px 36px;">
+          S'inscrire
+        </a>
+      </div>
+
+      <!-- Features -->
+      <div class="features-grid">
+        <div class="feature-card">
+          <h3>Tableaux de bord</h3>
+          <p>Suivez vos décaissements, recouvrements et échéances en retard en temps réel.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Amortissement Auto</h3>
+          <p>Générez les échéanciers automatiquement dès l'activation du prêt avec calcul d'intérêts.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Reçus & Traçabilité</h3>
+          <p>Éditez des reçus clairs et professionnels pour chaque paiement encaissé.</p>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+</body>
+</html>

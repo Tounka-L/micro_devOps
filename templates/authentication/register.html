@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Inscription au système de gestion de micro-crédit">
+  <title>Inscription | MicroCrédit Pro</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="login-page">
+
+  <!-- Right Panel (Form) -->
+  <div class="login-right">
+    <div class="login-form-box">
+      <div style="display:flex; justify-content:center; margin-bottom:16px;">
+        <div class="big-icon" style="width:64px;height:64px;background:linear-gradient(135deg, var(--clr-primary), var(--clr-primary-dark));border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:var(--shadow-glow-primary);">💳</div>
+      </div>
+      <h2 style="text-align:center;">Créer un compte</h2>
+      <p class="subtitle" style="text-align:center;">Remplissez les informations ci-dessous pour vous inscrire.</p>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }}" style="margin-bottom:16px;">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post" id="register-form">
+        {% csrf_token %}
+        
+        {% for field in form %}
+        <div class="form-group" style="margin-bottom:12px;">
+          <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <span class="form-error">{{ field.errors|join:", " }}</span>
+          {% endif %}
+          {% if field.help_text %}
+            <span class="form-hint" style="display:block; margin-top:4px;">{{ field.help_text }}</span>
+          {% endif %}
+        </div>
+        {% endfor %}
+        
+        {% if form.non_field_errors %}
+          <div class="alert alert-error" style="margin-top:16px;">
+            {{ form.non_field_errors|join:", " }}
+          </div>
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary w-full" style="margin-top:16px;" id="register-btn">
+          ✨ S'inscrire
+        </button>
+        <div style="text-align: center; margin-top: 16px; font-size: 14px;">
+          Vous avez déjà un compte ? <a href="{% url 'login' %}" style="color: var(--clr-primary); font-weight: 600;">Se connecter</a>
+        </div>
+      </form>
+
+      <div class="login-footer">
+        <p>Système sécurisé — Données chiffrées</p>
+        <p style="margin-top:4px;">© 2026 MicroCrédit Pro. Tous droits réservés.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Appliquer les classes aux inputs générés par Django
+document.querySelectorAll('input').forEach(input => {
+    if(input.type !== 'hidden' && input.type !== 'submit') {
+        input.classList.add('form-control');
+    }
+});
+</script>
+</body>
+</html>

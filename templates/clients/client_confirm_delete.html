@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Supprimer {{ client.get_full_name }}{% endblock %}
+{% block page_title %}Supprimer un client{% endblock %}
+{% block breadcrumb %}
+  <span>›</span> <a href="{% url 'clients:client_list' %}">Clients</a>
+  <span>›</span> <span>Supprimer</span>
+{% endblock %}
+
+{% block content %}
+<div class="confirm-card">
+  <div class="card">
+    <div style="text-align:center;padding:8px 0 20px;">
+      <div class="danger-icon">⚠️</div>
+      <h2 style="font-size:22px;margin-bottom:8px;">Confirmer la suppression</h2>
+      <p style="color:var(--clr-text-muted);font-size:15px;">
+        Vous êtes sur le point de supprimer définitivement le client :
+      </p>
+      <div style="margin:20px 0;padding:16px;background:var(--clr-danger-glow);border:1px solid rgba(239,68,68,.3);border-radius:var(--radius-md);">
+        <div style="font-size:20px;font-weight:700;">{{ client.get_full_name }}</div>
+        <div style="color:var(--clr-text-muted);font-size:14px;margin-top:4px;">{{ client.telephone }} · {{ client.get_secteur_display }}</div>
+      </div>
+      <p style="color:var(--clr-danger);font-size:13px;font-weight:600;">
+        ⚠️ Cette action est irréversible. Tous les prêts associés seront également supprimés.
+      </p>
+    </div>
+    <form method="post" style="display:flex;gap:12px;justify-content:center;">
+      {% csrf_token %}
+      <a href="{% url 'clients:client_detail' client.pk %}" class="btn btn-outline">← Annuler</a>
+      <button type="submit" class="btn btn-danger">🗑️ Supprimer définitivement</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Connexion au système de gestion de micro-crédit">
+  <title>Connexion | MicroCrédit Pro</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="login-page">
+
+
+  <!-- Right Panel (Form) -->
+  <div class="login-right">
+    <div class="login-form-box">
+      <h2>Connexion</h2>
+      <p class="subtitle">Entrez vos identifiants pour accéder à votre espace.</p>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }}" style="margin-bottom:16px;">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post" id="login-form">
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label for="id_username" class="form-label">Nom d'utilisateur</label>
+          <input
+            type="text"
+            id="id_username"
+            name="username"
+            class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+            placeholder="Entrez votre identifiant"
+            value="{{ form.username.value|default:'' }}"
+            autocomplete="username"
+            autofocus
+            required
+          >
+          {% if form.username.errors %}
+            <span class="form-error">{{ form.username.errors|join:", " }}</span>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="id_password" class="form-label">Mot de passe</label>
+          <div style="position:relative;">
+            <input
+              type="password"
+              id="id_password"
+              name="password"
+              class="form-control {% if form.password.errors %}is-invalid{% endif %}"
+              placeholder="Entrez votre mot de passe"
+              autocomplete="current-password"
+              required
+            >
+            <button type="button" id="toggle-pwd"
+              style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--clr-text-soft);font-size:16px;"
+              onclick="togglePassword()">👁️</button>
+          </div>
+          {% if form.non_field_errors %}
+            <span class="form-error">{{ form.non_field_errors|join:", " }}</span>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full" style="margin-top:8px;" id="login-btn">
+          🔐 Se connecter
+        </button>
+        <div style="text-align: center; margin-top: 16px; font-size: 14px;">
+          Pas encore de compte ? <a href="{% url 'register' %}" style="color: var(--clr-primary); font-weight: 600;">S'inscrire</a>
+        </div>
+      </form>
+
+      <div class="login-footer">
+        <p>Système sécurisé — Données chiffrées</p>
+        <p style="margin-top:4px;">© 2026 MicroCrédit Pro. Tous droits réservés.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function togglePassword() {
+  const pwd = document.getElementById('id_password');
+  pwd.type = pwd.type === 'password' ? 'text' : 'password';
+}
+</script>
+</body>
+</html>

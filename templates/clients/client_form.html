@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block breadcrumb %}
+  <span>›</span> <a href="{% url 'clients:client_list' %}">Clients</a>
+  <span>›</span> <span>{{ action|default:"Formulaire" }}</span>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:800px;margin:0 auto;">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">{{ title }}</span>
+      <a href="{% url 'clients:client_list' %}" class="btn btn-outline btn-sm">← Retour</a>
+    </div>
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data" id="client-form">
+        {% csrf_token %}
+        {% if client %}<input type="hidden" name="_method" value="PUT">{% endif %}
+
+        <div class="form-grid">
+
+          <!-- Nom -->
+          <div class="form-group">
+            <label for="{{ form.nom.id_for_label }}" class="form-label">Nom *</label>
+            <input type="text" id="{{ form.nom.id_for_label }}" name="{{ form.nom.html_name }}"
+              class="form-control {% if form.nom.errors %}is-invalid{% endif %}"
+              value="{{ form.nom.value|default:'' }}" placeholder="Nom de famille" required>
+            {% if form.nom.errors %}<span class="form-error">{{ form.nom.errors|join:", " }}</span>{% endif %}
+          </div>
+
+          <!-- Prénom -->
+          <div class="form-group">
+            <label for="{{ form.prenom.id_for_label }}" class="form-label">Prénom *</label>
+            <input type="text" id="{{ form.prenom.id_for_label }}" name="{{ form.prenom.html_name }}"
+              class="form-control {% if form.prenom.errors %}is-invalid{% endif %}"
+              value="{{ form.prenom.value|default:'' }}" placeholder="Prénom" required>
+            {% if form.prenom.errors %}<span class="form-error">{{ form.prenom.errors|join:", " }}</span>{% endif %}
+          </div>
+
+          <!-- Téléphone -->
+          <div class="form-group">
+            <label for="{{ form.telephone.id_for_label }}" class="form-label">Téléphone *</label>
+            <input type="tel" id="{{ form.telephone.id_for_label }}" name="{{ form.telephone.html_name }}"
+              class="form-control {% if form.telephone.errors %}is-invalid{% endif %}"
+              value="{{ form.telephone.value|default:'' }}" placeholder="Ex: 77 123 45 67" required>
+            {% if form.telephone.errors %}<span class="form-error">{{ form.telephone.errors|join:", " }}</span>{% endif %}
+            <span class="form-hint">Numéro unique — doit contenir au moins 8 chiffres</span>
+          </div>
+
+          <!-- Secteur -->
+          <div class="form-group">
+            <label for="{{ form.secteur_act.id_for_label }}" class="form-label">Secteur d'activité *</label>
+            <select id="{{ form.secteur_act.id_for_label }}" name="{{ form.secteur_act.html_name }}"
+              class="form-control {% if form.secteur_act.errors %}is-invalid{% endif %}" required>
+              <option value="">— Sélectionner —</option>
+              {% for code, label in form.secteur_act.field.choices %}
+                {% if code %}
+                <option value="{{ code }}" {% if form.secteur_act.value == code %}selected{% endif %}>{{ label }}</option>
+                {% endif %}
+              {% endfor %}
+            </select>
+            {% if form.secteur_act.errors %}<span class="form-error">{{ form.secteur_act.errors|join:", " }}</span>{% endif %}
+          </div>
+
+          <!-- Revenus -->
+          <div class="form-group">
+            <label for="{{ form.revenus_estimes.id_for_label }}" class="form-label">Revenus estimés (FCFA) *</label>
+            <input type="number" id="{{ form.revenus_estimes.id_for_label }}" name="{{ form.revenus_estimes.html_name }}"
+              class="form-control {% if form.revenus_estimes.errors %}is-invalid{% endif %}"
+              value="{{ form.revenus_estimes.value|default:'' }}" placeholder="0" min="0" step="1000" required>
+            {% if form.revenus_estimes.errors %}<span class="form-error">{{ form.revenus_estimes.errors|join:", " }}</span>{% endif %}
+          </div>
+
+          <!-- Adresse (full width) -->
+          <div class="form-group full">
+            <label for="{{ form.adresse.id_for_label }}" class="form-label">Adresse complète *</label>
+            <textarea id="{{ form.adresse.id_for_label }}" name="{{ form.adresse.html_name }}"
+              class="form-control {% if form.adresse.errors %}is-invalid{% endif %}"
+              placeholder="Quartier, ville, commune…" required>{{ form.adresse.value|default:'' }}</textarea>
+            {% if form.adresse.errors %}<span class="form-error">{{ form.adresse.errors|join:", " }}</span>{% endif %}
+          </div>
+
+        </div>
+
+        <div class="divider"></div>
+
+        <div style="margin-bottom:12px;">
+          <div class="card-title" style="font-size:15px;margin-bottom:16px;">📎 Pièces Justificatives</div>
+          <div class="form-grid">
+
+            <!-- Carte d'identité -->
+            <div class="form-group">
+              <label for="{{ form.carte_identite.id_for_label }}" class="form-label">Carte d'identité</label>
+              <input type="file" id="{{ form.carte_identite.id_for_label }}" name="{{ form.carte_identite.html_name }}"
+                class="form-control" accept=".pdf,.jpg,.jpeg,.png">
+              {% if client and client.carte_identite %}
+                <span class="form-hint">📄 Fichier actuel : <a href="{{ client.carte_identite.url }}" target="_blank">Voir</a></span>
+              {% endif %}
+              <span class="form-hint">PDF ou image (JPG, PNG)</span>
+            </div>
+
+            <!-- Photo activité -->
+            <div class="form-group">
+              <label for="{{ form.photo_activite.id_for_label }}" class="form-label">Photo de l'activité</label>
+              <input type="file" id="{{ form.photo_activite.id_for_label }}" name="{{ form.photo_activite.html_name }}"
+                class="form-control" accept=".jpg,.jpeg,.png,.webp">
+              {% if client and client.photo_activite %}
+                <span class="form-hint">🖼️ Image actuelle : <a href="{{ client.photo_activite.url }}" target="_blank">Voir</a></span>
+              {% endif %}
+              <span class="form-hint">Image JPG, PNG ou WEBP</span>
+            </div>
+
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:24px;">
+          <a href="{% if client %}{% url 'clients:client_detail' client.pk %}{% else %}{% url 'clients:client_list' %}{% endif %}" class="btn btn-outline">
+            Annuler
+          </a>
+          <button type="submit" class="btn btn-primary">
+            {% if action == 'Modifier' %}✏️ Enregistrer les modifications{% else %}✅ Créer le client{% endif %}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

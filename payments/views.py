@@ -6,11 +6,13 @@ Ce module définit les vues pour les opérations sur les paiements:
 - Enregistrement avec répartition automatique sur les échéances
 - Création, modification, suppression (staff)
 - Affichage détaillé
+- Génération de reçus imprimables
 """
 
 from decimal import Decimal
 
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib import messages
 from django.db import transaction
@@ -114,7 +116,7 @@ def payment_detail(request, pk):
     
     context = {
         'payment': payment,
-        'loan': payment.loan,
+        'pret': payment.loan,
         'client': payment.loan.client,
         'title': f'Détails du paiement #{payment.id}',
     }
@@ -261,7 +263,7 @@ def payment_create(request, loan_id=None):
     
     context = {
         'loans': Loan.objects.select_related('client').filter(status='ACTIVE').order_by('-date_debut'),
-        'loan': loan,
+        'pret': loan,
         'payment_method_choices': Payment.PAYMENT_METHOD_CHOICES,
         'status_choices': Payment.STATUS_CHOICES,
         'title': 'Nouveau paiement',
@@ -347,7 +349,7 @@ def loan_payments(request, loan_id):
     total_paid = payments.aggregate(Sum('amount'))['amount__sum'] or 0
     
     context = {
-        'loan': loan,
+        'pret': loan,
         'client': loan.client,
         'payments': payments,
         'total_paid': total_paid,
@@ -355,3 +357,34 @@ def loan_payments(request, loan_id):
     }
     
     return render(request, 'payments/loan_payments.html', context)
+
+
+@login_required
+def payment_receipt(request, pk):
+    """
+    Vue pour l'affichage du reçu de paiement optimisé pour l'impression.
+    
+    Affiche:
+    - Informations complètes du paiement
+    - Informations du client et du prêt
+    - Mise en forme pour impression physique ou PDF
+    """
+    payment = get_object_or_404(
+        Payment.objects.select_related('loan', 'loan__client'),
+        pk=pk
+    )
+
+    # Récupérer les échéances imputées par ce paiement (approximation)
+    installments = payment.loan.installments.filter(
+        date_payment=payment.date_payment
+    ).order_by('numero')
+
+    context = {
+        'payment': payment,
+        'pret': payment.loan,
+        'client': payment.loan.client,
+        'installments': installments,
+        'title': f'Reçu de paiement #{payment.id}',
+    }
+
+    return render(request, 'payments/payment_receipt.html', context)
