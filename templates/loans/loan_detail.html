@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Détails du prêt{% endblock %}
+
+{% block content %}
+<h1>Détails du prêt #{{ loan.id }}</h1>
+<p><strong>Client :</strong> <a href="{% url 'clients:client_detail' client.pk %}">{{ client.get_full_name }}</a></p>
+<p><strong>Montant demandé :</strong> {{ loan.montant_demande }} FCFA</p>
+<p><strong>Montant accordé :</strong> {{ loan.montant_accorde }}</p>
+<p><strong>Durée :</strong> {{ loan.duree_mois }} mois</p>
+<p><strong>Taux d'intérêt :</strong> {{ loan.taux_interet }}%</p>
+<p><strong>Statut :</strong> {{ loan.status }}</p>
+<p><strong>Date de demande :</strong> {{ loan.date_demande }}</p>
+<p><strong>Motif :</strong> {{ loan.motif }}</p>
+<p><a href="{% url 'loans:loan_update' loan.pk %}">Modifier</a> | <a href="{% url 'loans:loan_delete' loan.pk %}">Supprimer</a></p>
+{% endblock %}

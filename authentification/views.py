@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login as auth_login, logout as auth_logout
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib import messages
 
@@ -19,14 +20,20 @@ def login_view(request):
     else:
         form = AuthenticationForm()
         
-    return render(request, 'authentication/login.html', {'form': form})
+    return render(request, 'authentification/login.html', {'form': form})
 
 def logout_view(request):
     auth_logout(request)
     messages.info(request, "Vous avez été déconnecté.")
-    return redirect('login')
+    return redirect('authentification:login')
+
+@login_required
+def dashboard_view(request):
+    return render(request, 'authentification/dashboard.html', {
+        'title': 'Tableau de bord',
+    })
 
 def redirect_dashboard_by_role(user):
     if user.role == 'ADMIN':
-        return redirect('dashboard')       # Redirige vers l'interface d'Aya
-    return redirect('liste_clients')       # Redirige vers l'interface de Beidy
+        return redirect('authentification:dashboard')
+    return redirect('clients:client_list')

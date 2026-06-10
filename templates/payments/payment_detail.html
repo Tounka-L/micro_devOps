@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Détails du paiement{% endblock %}
+
+{% block content %}
+<h1>Détails du paiement #{{ payment.id }}</h1>
+<p><strong>Prêt :</strong> <a href="{% url 'loans:loan_detail' payment.loan.pk %}">Prêt #{{ payment.loan.id }}</a></p>
+<p><strong>Client :</strong> {{ payment.loan.client.get_full_name }}</p>
+<p><strong>Montant :</strong> {{ payment.amount }} FCFA</p>
+<p><strong>Date :</strong> {{ payment.date_payment }}</p>
+<p><strong>Méthode :</strong> {{ payment.get_payment_method_display }}</p>
+<p><strong>Référence :</strong> {{ payment.reference }}</p>
+<p><strong>Statut :</strong> {{ payment.get_status_display }}</p>
+<p><strong>Notes :</strong> {{ payment.notes }}</p>
+<p><a href="{% url 'payments:payment_update' payment.pk %}">Modifier</a> | <a href="{% url 'payments:payment_delete' payment.pk %}">Supprimer</a></p>
+{% endblock %}

@@ -9,20 +9,21 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         aujourdhui = timezone.now().date()
         echeances_en_retard = Installment.objects.filter(
-            date_limite__lt=aujourdhui,
-            statut__in=['NON_PAYE', 'PARTIELLEMENT_PAYE']
+            due_date__lt=aujourdhui,
+            status__in=['UNPAID', 'PARTIAL']
         )
 
         PENALITE_PAR_JOUR = Decimal('100.00')
         compteur = 0
 
         for echeance in echeances_en_retard:
-            echeance.montant_penalite += PENALITE_PAR_JOUR
+            echeance.accumulated_penalties += PENALITE_PAR_JOUR
+            echeance.status = 'OVERDUE'
             echeance.save()
 
             pret = echeance.loan
-            if pret.statut != 'EN_RETARD':
-                pret.statut = 'EN_RETARD'
+            if pret.status != 'DEFAULTED':
+                pret.status = 'DEFAULTED'
                 pret.save()
             
             compteur += 1

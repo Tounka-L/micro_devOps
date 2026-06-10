@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title|default:'Client' }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>{{ title|default:'Client' }}</h2>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        {{ form.as_p }}
+
+        <button class="btn" type="submit">{{ action|default:'Enregistrer' }}</button>
+    </form>
+</div>
+{% endblock %}

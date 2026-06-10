@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Clients{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Liste des clients</h2>
+    <p><a href="{% url 'clients:client_create' %}">Nouveau client</a></p>
+
+    <table class="styled-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Téléphone</th>
+                <th>Secteur</th>
+                <th>Revenus estimés</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for client in page_obj.object_list %}
+                <tr>
+                    <td>{{ client.pk }}</td>
+                    <td><a href="{% url 'clients:client_detail' client.pk %}">{{ client.get_full_name }}</a></td>
+                    <td>{{ client.telephone }}</td>
+                    <td>{{ client.get_secteur_display }}</td>
+                    <td>{{ client.revenus_estimes }}</td>
+                    <td>
+                        <a href="{% url 'clients:client_update' client.pk %}">Modifier</a> |
+                        <a href="{% url 'clients:client_delete' client.pk %}">Supprimer</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="6">Aucun client trouvé.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}">Précédent</a>
+        {% endif %}
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}">Suivant</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,104 +1,171 @@
-from django.db import models
-from django.conf import settings
-from clients.models import Client
-from decimal import Decimal
+﻿from decimal import Decimal
 import datetime
-from dateutil.relativedelta import relativedelta  # Pense à faire : pip install python-dateutil
+
+from dateutil.relativedelta import relativedelta
+from django.db import models
+
+from clients.models import Client
+
 
 class Loan(models.Model):
-    STATUT_CHOICES = [
-        ('EN_ATTENTE', 'En attente de validation'),
-        ('APPROUVE', 'Approuvé / Actif'),
-        ('REFUSE', 'Refusé'),
-        ('SOLDE', 'Soldé'),
-        ('EN_RETARD', 'En retard / Souffrance'),
+    STATUS_CHOICES = [
+        ('PENDING', 'En attente'),
+        ('APPROVED', 'Approuvé'),
+        ('REJECTED', 'Refusé'),
+        ('ACTIVE', 'Actif'),
+        ('COMPLETED', 'Terminé'),
+        ('DEFAULTED', 'En défaut'),
     ]
 
-    client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name='prets')
-    montant_capital = models.DecimalField(max_digits=12, decimal_places=2)
-    taux_interet = models.DecimalField(max_digits=5, decimal_places=2, help_text="Taux en % (ex: 5.00)")
-    duree_mois = models.IntegerField(help_text="Durée du remboursement en mois")
-    statut = models.CharField(max_length=15, choices=STATUT_CHOICES, default='EN_ATTENTE')
-    
-    date_demande = models.DateTimeField(auto_now_add=True)
-    date_approbation = models.DateTimeField(blank=True, null=True)
-    cree_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
+    client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name='loans')
+    montant_demande = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        verbose_name='Montant demandé (FCFA)',
+        help_text='Montant du prêt demandé par le client',
+    )
+    montant_accorde = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        blank=True,
+        null=True,
+        verbose_name='Montant accordé (FCFA)',
+        help_text='Montant réellement accordé après validation',
+    )
+    duree_mois = models.PositiveIntegerField(
+        verbose_name='Durée (mois)',
+        help_text='Durée du prêt en mois',
+    )
+    taux_interet = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        verbose_name="Taux d'intérêt (%)",
+        help_text="Taux d'intérêt annuel appliqué au prêt",
+    )
+    mensualite = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        blank=True,
+        null=True,
+        verbose_name='Mensualité (FCFA)',
+        help_text='Montant à payer mensuellement',
+    )
+    motif = models.TextField(
+        verbose_name='Motif du prêt',
+        help_text='Raison pour laquelle le client demande ce prêt',
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='PENDING',
+        verbose_name='Statut',
+        help_text='État actuel du prêt',
+    )
+    date_demande = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='Date de demande',
+        help_text='Date à laquelle la demande a été soumise',
+    )
+    date_validation = models.DateTimeField(
+        blank=True,
+        null=True,
+        verbose_name='Date de validation',
+        help_text='Date à laquelle le prêt a été validé',
+    )
+    date_debut = models.DateField(
+        blank=True,
+        null=True,
+        verbose_name='Date de début',
+        help_text='Date de début du remboursement',
+    )
+    date_fin = models.DateField(
+        blank=True,
+        null=True,
+        verbose_name='Date de fin',
+        help_text='Date de fin prévue du remboursement',
+    )
+    notes = models.TextField(
+        blank=True,
+        verbose_name='Notes',
+        help_text='Notes additionnelles sur le prêt',
+    )
+
+    class Meta:
+        verbose_name = 'Prêt'
+        verbose_name_plural = 'Prêts'
+        ordering = ['-date_demande']
 
     def __str__(self):
-        return f"Prêt N°{self.id} - {self.client.nom} ({self.montant_capital})"
-
-    def save(self, *args, **kwargs):
-        # Détection du passage à l'état 'APPROUVE' pour générer l'échéancier
-        if self.statut == 'APPROUVE' and not self.echeances.exists():
-            self.date_approbation = datetime.datetime.now()
-            # Sauvegarde d'abord l'objet Loan pour générer sa clé primaire (ID)
-            super().save(*args, **kwargs)
-            # Déclenche le calcul financier
-            self.generer_tableau_amortissement()
-        else:
-            super().save(*args, **kwargs)
-
-    def generer_tableau_amortissement(self):
-        """
-        Génère automatiquement les lignes d'échéances (Installment)
-        en utilisant la formule d'amortissement à mensualités constantes.
-        """
-        C = self.montant_capital
-        r = self.taux_interet / Decimal('100')
-        n = self.duree_mois
-        
-        # Formule de la mensualité constante : M = (C * r) / (1 - (1 + r)^-n)
-        if r > 0:
-            mensualite = (C * r) / (1 - (1 + r) ** (-n))
-        else:
-            mensualite = C / n
-
-        capital_restant = C
-        date_echeance_courante = datetime.date.today()
-
-        for i in range(1, n + 1):
-            interet_du = capital_restant * r
-            capital_amorti = mensualite - interet_du
-            
-            # Ajustement technique pour la dernière échéance (évite les reliquats de centimes)
-            if i == n:
-                capital_amorti = capital_restant
-                mensualite = capital_amorti + interet_du
-
-            # Calcul de la date limite (Mois + i)
-            date_echeance_courante = date_echeance_courante + relativedelta(months=1)
-
-            Installment.objects.create(
-                loan=self,
-                numero_echeance=i,
-                date_limite=date_echeance_courante,
-                capital_attendu=capital_amorti,
-                interet_attendu=interet_du,
-                montant_total_attendu=mensualite,
-                statut='NON_PAYE'
-            )
-            # Déduction du capital amorti pour le mois suivant
-            capital_restant -= capital_amorti
+        return f"Prêt N°{self.id} - {self.client.nom} ({self.montant_demande})"
 
 
 class Installment(models.Model):
-    STATUT_INSTALLMENT_CHOICES = [
-        ('NON_PAYE', 'Non payé'),
-        ('PARTIELLEMENT_PAYE', 'Partiellement payé'),
-        ('PAYE', 'Payé'),
+    STATUS_CHOICES = [
+        ('UNPAID', 'Non payé'),
+        ('PARTIAL', 'Partiellement payé'),
+        ('PAID', 'Payé'),
+        ('OVERDUE', 'En retard'),
     ]
 
-    loan = models.ForeignKey(Loan, on_delete=models.CASCADE, related_name='echeances')
-    numero_echeance = models.IntegerField()
-    date_limite = models.DateField()
-    
-    capital_attendu = models.DecimalField(max_digits=12, decimal_places=2)
-    interet_attendu = models.DecimalField(max_digits=12, decimal_places=2)
-    montant_total_attendu = models.DecimalField(max_digits=12, decimal_places=2)
-    
-    montant_paye = models.DecimalField(max_digits=12, decimal_places=2, default=0.00)
-    montant_penalite = models.DecimalField(max_digits=12, decimal_places=2, default=0.00)
-    statut = models.CharField(max_length=20, choices=STATUT_INSTALLMENT_CHOICES, default='NON_PAYE')
+    loan = models.ForeignKey(Loan, on_delete=models.CASCADE, related_name='installments')
+    numero = models.PositiveIntegerField(
+        verbose_name='Numéro',
+        help_text="Numéro de l'échéance (1, 2, 3, ...)",
+    )
+    due_date = models.DateField(
+        verbose_name="Date d'échéance",
+        help_text='Date limite de paiement',
+    )
+    principal = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        verbose_name='Principal (FCFA)',
+        help_text='Partie du capital à rembourser',
+    )
+    interests = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        verbose_name='Intérêts (FCFA)',
+        help_text='Montant des intérêts pour cette échéance',
+    )
+    accumulated_penalties = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=0,
+        verbose_name='Pénalités accumulées (FCFA)',
+        help_text='Pénalités de retard accumulées',
+    )
+    amount_paid = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=0,
+        verbose_name='Montant payé (FCFA)',
+        help_text='Montant total payé pour cette échéance',
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='UNPAID',
+        verbose_name='Statut',
+        help_text='État de paiement de l\'échéance',
+    )
+    date_payment = models.DateField(
+        blank=True,
+        null=True,
+        verbose_name='Date de paiement',
+        help_text='Date à laquelle l\'échéance a été payée',
+    )
+    notes = models.TextField(
+        blank=True,
+        verbose_name='Notes',
+        help_text='Notes additionnelles sur l\'échéance',
+    )
+
+    class Meta:
+        verbose_name = 'Échéance'
+        verbose_name_plural = 'Échéances'
+        ordering = ['loan', 'numero']
+        unique_together = [('loan', 'numero')]
 
     def __str__(self):
-        return f"Prêt {self.loan.id} - Échéance {self.numero_echeance} [{self.get_statut_display()}]"
+        return f"Prêt {self.loan.id} - Échéance {self.numero} [{self.get_status_display()}]"

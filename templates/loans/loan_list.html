@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Liste des prêts{% endblock %}
+
+{% block content %}
+<h1>Liste des prêts</h1>
+<p><a href="{% url 'loans:loan_create' %}">Nouvelle demande de prêt</a></p>
+<ul>
+{% for loan in page_obj.object_list %}
+    <li>
+        <a href="{% url 'loans:loan_detail' loan.pk %}">Prêt #{{ loan.id }}</a> - {{ loan.client.get_full_name }} - {{ loan.status }} - {{ loan.montant_demande }} FCFA
+    </li>
+{% empty %}
+    <li>Aucun prêt trouvé.</li>
+{% endfor %}
+</ul>
+{% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}">Précédent</a>
+{% endif %}
+{% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}">Suivant</a>
+{% endif %}
+{% endblock %}

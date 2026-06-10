@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirmation suppression prêt{% endblock %}
+
+{% block content %}
+<h1>Supprimer le prêt #{{ loan.id }}</h1>
+<p>Confirmez-vous la suppression de ce prêt ?</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Oui, supprimer</button>
+    <a href="{% url 'loans:loan_detail' loan.pk %}">Annuler</a>
+</form>
+{% endblock %}

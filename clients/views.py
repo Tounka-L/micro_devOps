@@ -142,10 +142,7 @@ def client_detail(request, pk):
     
     # Récupération de l'historique des prêts liés au client
     # Utilisation de try/except car la relation peut ne pas exister encore
-    try:
-        loans = client.loans.all().order_by('-date_creation')
-    except AttributeError:
-        loans = []
+    loans = client.loans.all().order_by('-date_demande')
     
     context = {
         'client': client,

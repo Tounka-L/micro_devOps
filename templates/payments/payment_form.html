@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title|default:'Paiement' }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>{{ title|default:'Paiement' }}</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if payment %}
+            <div class="form-group">
+                <label for="loan">Prêt</label>
+                <input id="loan" type="text" value="Prêt #{{ payment.loan.id }} - {{ payment.loan.client.get_full_name }}" disabled>
+            </div>
+        {% else %}
+            <div class="form-group">
+                <label for="loan">Prêt</label>
+                <select id="loan" name="loan" required>
+                    <option value="">Choisir un prêt</option>
+                    {% for l in loans %}
+                        <option value="{{ l.pk }}" {% if loan and loan.pk == l.pk %}selected{% endif %}>Prêt #{{ l.id }} - {{ l.client.get_full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        {% endif %}
+
+        <div class="form-group">
+            <label for="amount">Montant</label>
+            <input id="amount" name="amount" type="number" step="0.01" value="{{ payment.amount|default:request.POST.amount|default:'' }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="date_payment">Date de paiement</label>
+            <input id="date_payment" name="date_payment" type="date" value="{{ payment.date_payment|default:request.POST.date_payment|default:'' }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="payment_method">Méthode de paiement</label>
+            <select id="payment_method" name="payment_method" required>
+                {% for key, label in payment_method_choices %}
+                    <option value="{{ key }}" {% if payment and payment.payment_method == key %}selected{% elif request.POST.payment_method == key %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="reference">Référence</label>
+            <input id="reference" name="reference" type="text" value="{{ payment.reference|default:request.POST.reference|default:'' }}">
+        </div>
+
+        <div class="form-group">
+            <label for="status">Statut</label>
+            <select id="status" name="status" required>
+                {% for key, label in status_choices %}
+                    <option value="{{ key }}" {% if payment and payment.status == key %}selected{% elif request.POST.status == key %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes">{{ payment.notes|default:request.POST.notes|default:'' }}</textarea>
+        </div>
+
+        <button class="btn" type="submit">{{ title|default:'Enregistrer' }}</button>
+    </form>
+</div>
+{% endblock %}

@@ -17,17 +17,18 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 from django.conf.urls.static import static
+from django.views.generic import RedirectView
 
 from config import settings
 
-
 urlpatterns = [
+    path('', RedirectView.as_view(pattern_name='authentification:login', permanent=False)),
     path('admin/', admin.site.urls),
-    path('authentification/', include('authentification.urls')),
-    path('clients/', include('clients.urls')),  
-    path('loans/', include('loans.urls')),          
-    path('payments/', include('payments.urls')),  
+    path('authentification/', include(('authentification.urls', 'authentification'), namespace='authentification')),
+    path('clients/', include(('clients.urls', 'clients'), namespace='clients')),
+    path('loans/', include(('loans.urls', 'loans'), namespace='loans')),
+    path('payments/', include(('payments.urls', 'payments'), namespace='payments')),
 ]
 
 if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)    
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

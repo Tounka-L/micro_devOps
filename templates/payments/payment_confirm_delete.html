@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirmation suppression paiement{% endblock %}
+
+{% block content %}
+<h1>Supprimer le paiement #{{ payment.id }}</h1>
+<p>Voulez-vous vraiment supprimer ce paiement ?</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Oui, supprimer</button>
+    <a href="{% url 'payments:payment_detail' payment.pk %}">Annuler</a>
+</form>
+{% endblock %}

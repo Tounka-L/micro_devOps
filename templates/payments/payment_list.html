@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Liste des paiements{% endblock %}
+
+{% block content %}
+<h1>Liste des paiements</h1>
+<ul>
+{% for payment in page_obj.object_list %}
+    <li>
+        <a href="{% url 'payments:payment_detail' payment.pk %}">Paiement #{{ payment.id }}</a> - {{ payment.loan.client.get_full_name }} - {{ payment.amount }} FCFA - {{ payment.status }}
+    </li>
+{% empty %}
+    <li>Aucun paiement trouvé.</li>
+{% endfor %}
+</ul>
+{% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}">Précédent</a>
+{% endif %}
+{% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}">Suivant</a>
+{% endif %}
+{% endblock %}
