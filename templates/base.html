@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MicroFin{% endblock %}</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>🏦 MicroFin</h2>
+        <ul>
+            <li class="{% block nav_dashboard %}{% endblock %}">🏠 Dashboard</li>
+            <li class="{% block nav_clients %}{% endblock %}">👥 Clients</li>
+            <li class="{% block nav_prets %}{% endblock %}">💰 Prêts</li>
+            <li class="{% block nav_paiements %}{% endblock %}">💳 Paiements</li>
+            <li class="{% block nav_alertes %}{% endblock %}">⚠️ Alertes</li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+
+        <div class="navbar">
+            <h1>{% block page_title %}{% endblock %}</h1>
+            <div class="user-info">
+                <span class="agent-dot"></span>
+                <span>Agent connecté</span>
+            </div>
+        </div>
+
+        {% block content %}{% endblock %}
+
+    </div>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

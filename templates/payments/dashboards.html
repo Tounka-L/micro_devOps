@@ -12,7 +12,7 @@
 
     <div class="sidebar">
 
-        <h2>MicroFin</h2>
+        <h2>🏦 MicroFin</h2>
 
         <ul>
             <li class="active">🏠 Dashboard</li>
@@ -27,37 +27,70 @@
     <div class="main-content">
 
         <div class="navbar">
-
-                <h1>Tableau de bord</h1>
-
+            <h1>Tableau de bord</h1>
             <div class="user-info">
-                <span>Agent</span>
+                <span class="agent-dot"></span>
+                <span>Agent connecté</span>
             </div>
-
         </div>
+
+        <p class="section-label">Indicateurs clés</p>
 
         <div class="cards">
 
             <div class="card clients">
-                <h3>Clients</h3>
+                <div class="card-top">
+                    <h3>Clients</h3>
+                    <div class="card-icon icon-blue">👥</div>
+                </div>
                 <p>120</p>
+                <span class="card-sub">Total enregistrés</span>
             </div>
 
             <div class="card loans">
-                <h3>Prêts actifs</h3>
+                <div class="card-top">
+                    <h3>Prêts actifs</h3>
+                    <div class="card-icon icon-green">💰</div>
+                </div>
                 <p>35</p>
+                <span class="card-sub">En cours</span>
             </div>
 
             <div class="card penalties">
-                <h3>Retards</h3>
+                <div class="card-top">
+                    <h3>Retards</h3>
+                    <div class="card-icon icon-red">⚠️</div>
+                </div>
                 <p>7</p>
+                <span class="card-sub">Clients en retard</span>
             </div>
 
             <div class="card payments">
-                <h3>Montant remboursé</h3>
-                <p>2 500 000 FCFA</p>
+                <div class="card-top">
+                    <h3>Montant remboursé</h3>
+                    <div class="card-icon icon-orange">💳</div>
+                </div>
+                <p>2 500 000</p>
+                <span class="card-sub">FCFA ce mois-ci</span>
             </div>
 
+        </div>
+
+        <p class="section-label" style="margin-top: 40px;">Graphiques</p>
+
+        <div class="charts-row">
+            <div class="chart-card">
+                <h3>Remboursements du mois</h3>
+                <div class="chart-placeholder">
+                    <span>📊 Disponible Sprint 3</span>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>Répartition des statuts</h3>
+                <div class="chart-placeholder">
+                    <span>🍩 Disponible Sprint 3</span>
+                </div>
+            </div>
         </div>
 
     </div>
