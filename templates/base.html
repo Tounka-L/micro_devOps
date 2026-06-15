@@ -1,36 +1,98 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}PJ Micro{% endblock %}</title>
-    <link rel="stylesheet" href="/static/css/style.css">
+    <title>{% block title %}MicroCrédit Pro{% endblock %}</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
+
 <body>
-    <header>
-        <nav>
-            <a href="{% url 'authentification:login' %}">Connexion</a>
+
+
+    <div class="app-layout">
+
+        <aside class="sidebar">
+
+            <div class="logo">
+                MicroCrédit <span>Pro</span>
+            </div>
+
+            <nav class="side-nav">
+
+                {% if user.is_authenticated %}
+
+                <a href="{% url 'authentification:dashboard' %}">
+                    Dashboard
+                </a>
+
+                <a href="{% url 'clients:client_list' %}">
+                    Clients
+                </a>
+
+                <a href="{% url 'loans:loan_list' %}">
+                    Prêts
+                </a>
+
+                <a href="{% url 'payments:payment_list' %}">
+                    Paiements
+                </a>
+
+                <a href="#">
+                    Rapports
+                </a>
+
+                <a href="{% url 'authentification:logout' %}">
+                    Déconnexion
+                </a>
+
+                {% else %}
+
+                <a href="{% url 'authentification:login' %}">
+                    Connexion
+                </a>
+
+                {% endif %}
+
+            </nav>
+
             {% if user.is_authenticated %}
-                <a href="{% url 'authentification:dashboard' %}">Dashboard</a>
-                <a href="{% url 'clients:client_list' %}">Clients</a>
-                <a href="{% url 'loans:loan_list' %}">Prêts</a>
-                <a href="{% url 'payments:payment_list' %}">Paiements</a>
-                <a href="{% url 'authentification:logout' %}">Se déconnecter</a>
+            <div class="user-card">
+                <div class="avatar">
+                    {{ user.username|first|upper }}
+                </div>
+
+                <div>
+                    <strong>{{ user.username }}</strong>
+                    <p>Gestionnaire</p>
+                </div>
+            </div>
             {% endif %}
-        </nav>
-    </header>
-    <main class="content">
-        {% if messages %}
+
+        </aside>
+
+        <div class="main-content">
+
+            {% if messages %}
             <div class="messages">
                 {% for message in messages %}
-                    <div class="message {{ message.tags }}">{{ message }}</div>
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
                 {% endfor %}
             </div>
-        {% endif %}
-        {% block content %}{% endblock %}
-    </main>
-    <footer>
-        <p>© PJ Micro</p>
-    </footer>
+            {% endif %}
+
+            {% block content %}
+            {% endblock %}
+
+        </div>
+
+    </div>
+
 </body>
+
 </html>

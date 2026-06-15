@@ -1,0 +1,41 @@
+# ==============================================================================
+# MicroCrédit Pro — .gitignore
+# ==============================================================================
+
+# Environnement virtuel Python
+env/
+venv/
+.venv/
+
+# Fichiers de log
+logs/
+*.log
+
+# Fichiers Python compilés
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Base de données SQLite locale
+db.sqlite3
+
+# Fichiers Django statiques collectés
+staticfiles/
+
+# Médias uploadés par les utilisateurs (pièces justificatives, photos)
+media/
+
+# Variables d'environnement
+.env
+.env.local
+.env.production
+
+# Éditeurs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

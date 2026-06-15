@@ -349,3 +349,83 @@ def client_loans(request, client_id):
     }
     
     return render(request, 'loans/client_loans.html', context)
+
+
+@login_required
+def loan_simulation(request):
+    """
+    Vue pour simuler un plan de remboursement de prêt.
+    Permet de renseigner un montant, un taux d'intérêt et une durée.
+    Calcule dynamiquement les mensualités et l'échéancier prévisionnel.
+    """
+    from decimal import Decimal
+    import datetime
+    from dateutil.relativedelta import relativedelta
+
+    context = {
+        'title': 'Simulation de prêt',
+        'simulated': False,
+    }
+    
+    if request.method == 'POST':
+        try:
+            montant_str = request.POST.get('montant', '0')
+            taux_str = request.POST.get('taux', '0')
+            duree_str = request.POST.get('duree', '0')
+            type_pret = request.POST.get('type_pret', 'Personnel')
+            
+            # Nettoyer et valider
+            montant = Decimal(montant_str)
+            taux = Decimal(taux_str)
+            duree = int(duree_str)
+            
+            if montant <= 0 or taux < 0 or duree <= 0:
+                raise ValueError("Les valeurs de montant, taux et durée doivent être positives.")
+                
+            # Calculs
+            interet_total = (montant * taux / Decimal('100')).quantize(Decimal('0.01'))
+            total_rembourser = montant + interet_total
+            
+            principal_mensuel = (montant / Decimal(duree)).quantize(Decimal('0.01'))
+            interet_mensuel = (interet_total / Decimal(duree)).quantize(Decimal('0.01'))
+            mensualite = principal_mensuel + interet_mensuel
+            
+            installments = []
+            principal_cumule = Decimal('0.00')
+            interet_cumule = Decimal('0.00')
+            date_debut = datetime.date.today()
+            
+            for i in range(1, duree + 1):
+                due_date = date_debut + relativedelta(months=i)
+                if i == duree:
+                    p = montant - principal_cumule
+                    int_val = interet_total - interet_cumule
+                else:
+                    p = principal_mensuel
+                    int_val = interet_mensuel
+                    principal_cumule += p
+                    interet_cumule += int_val
+                
+                installments.append({
+                    'numero': i,
+                    'due_date': due_date,
+                    'principal': p,
+                    'interests': int_val,
+                    'total': p + int_val,
+                })
+                
+            context.update({
+                'simulated': True,
+                'montant': montant,
+                'taux': taux,
+                'duree': duree,
+                'type_pret': type_pret,
+                'interet_total': interet_total,
+                'total_rembourser': total_rembourser,
+                'mensualite': mensualite,
+                'installments': installments,
+            })
+        except Exception as e:
+            messages.error(request, f"Erreur lors de la simulation : {str(e)}")
+            
+    return render(request, 'loans/simuler_pret.html', context)

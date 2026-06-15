@@ -1,22 +1,156 @@
 {% extends 'base.html' %}
 
-{% block title %}Liste des paiements{% endblock %}
+{% block title %}Paiements - MicroCrédit Pro{% endblock %}
 
 {% block content %}
-<h1>Liste des paiements</h1>
-<ul>
-{% for payment in page_obj.object_list %}
-    <li>
-        <a href="{% url 'payments:payment_detail' payment.pk %}">Paiement #{{ payment.id }}</a> - {{ payment.loan.client.get_full_name }} - {{ payment.amount }} FCFA - {{ payment.get_status_display }}
-    </li>
-{% empty %}
-    <li>Aucun paiement trouvé.</li>
-{% endfor %}
-</ul>
-{% if page_obj.has_previous %}
-    <a href="?page={{ page_obj.previous_page_number }}">Précédent</a>
-{% endif %}
-{% if page_obj.has_next %}
-    <a href="?page={{ page_obj.next_page_number }}">Suivant</a>
-{% endif %}
+<section class="page-container">
+
+    <div class="page-header">
+        <div>
+            <p class="eyebrow-dark">Remboursements</p>
+            <h1>Liste des paiements</h1>
+            <p>Consultez, recherchez et validez les remboursements de prêts effectués.</p>
+        </div>
+
+        <a href="{% url 'payments:payment_create' %}" class="btn btn-primary">+ Enregistrer un paiement</a>
+    </div>
+
+    <!-- Mini statistiques des paiements -->
+    <div class="mini-stats" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="mini-card">
+            <span>💳</span>
+            <div>
+                <p>Total transactions</p>
+                <h3>{{ stats.total }}</h3>
+            </div>
+        </div>
+
+        <div class="mini-card">
+            <span>✅</span>
+            <div>
+                <p>Paiements validés</p>
+                <h3>{{ stats.completed }}</h3>
+            </div>
+        </div>
+
+        <div class="mini-card">
+            <span>⏳</span>
+            <div>
+                <p>En attente</p>
+                <h3>{{ stats.pending }}</h3>
+            </div>
+        </div>
+
+        <div class="mini-card">
+            <span>💰</span>
+            <div>
+                <p>Montant total perçu</p>
+                <h3>{{ stats.total_amount|floatformat:0 }} FCFA</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres et recherche avancée -->
+    <div class="search-panel clients-search">
+        <h3>🔍 Rechercher un paiement</h3>
+        <form method="get" action="">
+            <div class="search-grid" style="display: grid; grid-template-columns: 2fr 1.5fr 1fr 1fr auto; gap: 14px;">
+                <input type="text" name="q" value="{{ query }}" placeholder="Client, référence, note...">
+                
+                <select name="status">
+                    <option value="">Tous les statuts</option>
+                    {% for key, label in status_choices %}
+                        <option value="{{ key }}" {% if status == key %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+
+                <input type="date" name="date_from" value="{{ date_from }}" title="Date début" placeholder="Du">
+                <input type="date" name="date_to" value="{{ date_to }}" title="Date fin" placeholder="Au">
+
+                <button class="btn btn-primary" type="submit">Rechercher</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tableau des paiements -->
+    <div class="card table-card">
+        <div class="section-title">
+            <h2>Transactions récentes</h2>
+            <p>Historique complet des encaissements de remboursements.</p>
+        </div>
+
+        <table class="styled-table modern-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Prêt</th>
+                    <th>Client</th>
+                    <th>Montant</th>
+                    <th>Date de Paiement</th>
+                    <th>Méthode</th>
+                    <th>Référence</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in page_obj.object_list %}
+                    <tr>
+                        <td><strong>#{{ payment.id }}</strong></td>
+                        <td>
+                            <a href="{% url 'loans:loan_detail' payment.loan.pk %}" style="font-weight: bold; color: #1e3a8a;">
+                                Prêt #{{ payment.loan.id }}
+                            </a>
+                        </td>
+                        <td>
+                            <a class="client-name" href="{% url 'clients:client_detail' payment.loan.client.pk %}">
+                                <span class="client-avatar">{{ payment.loan.client.get_full_name|first|upper }}</span>
+                                {{ payment.loan.client.get_full_name }}
+                            </a>
+                        </td>
+                        <td><strong>{{ payment.amount|floatformat:0 }} FCFA</strong></td>
+                        <td>{{ payment.date_payment|date:"d/m/Y" }}</td>
+                        <td>{{ payment.get_payment_method_display }}</td>
+                        <td>
+                            {% if payment.reference %}
+                                <span style="font-family: monospace; font-size: 13px;">{{ payment.reference }}</span>
+                            {% else %}
+                                <span style="color: #94a3b8;">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="status {{ payment.status|lower }}">{{ payment.get_status_display }}</span>
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <a href="{% url 'payments:payment_detail' payment.pk %}" class="action-edit" style="background: #e0f2fe; color: #0369a1;">Détails</a>
+                                {% if user.is_staff %}
+                                    <a href="{% url 'payments:payment_update' payment.pk %}" class="action-edit">Modifier</a>
+                                    <a href="{% url 'payments:payment_delete' payment.pk %}" class="action-delete">Supprimer</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 30px; color: #64748b;">Aucun paiement trouvé.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <div class="pagination" style="display: flex; justify-content: center; gap: 15px; margin-top: 20px;">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}" class="btn btn-light" style="padding: 8px 16px;">← Précédent</a>
+            {% endif %}
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}" class="btn btn-light" style="padding: 8px 16px;">Suivant →</a>
+            {% endif %}
+        </div>
+
+    </div>
+
+</section>
 {% endblock %}

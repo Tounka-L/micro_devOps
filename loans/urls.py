@@ -8,12 +8,14 @@ from .views import (
     activate_loan,
     loan_delete,
     client_loans,
+    loan_simulation,
 )
 
 app_name = 'loans'
 
 urlpatterns = [
     path('', loan_list, name='loan_list'),
+    path('simulation/', loan_simulation, name='loan_simulation'),
     path('nouveau/', loan_create, name='loan_create'),
     path('client/<int:client_id>/nouveau/', loan_create, name='loan_create_for_client'),
     path('<int:pk>/', loan_detail, name='loan_detail'),

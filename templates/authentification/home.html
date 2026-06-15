@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Bienvenue - MicroCrédit Pro{% endblock %}
+
+{% block content %}
+<section class="hero-dashboard" style="min-height: 480px; background: linear-gradient(135deg, #0f172a, #1e3a8a); color: white; display: flex; align-items: center; justify-content: center; text-align: center; padding: 80px 20px; border-radius: 0 0 24px 24px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15);">
+    <div class="hero-text" style="max-width: 800px; margin: 0 auto;">
+        <h1 style="color: white; font-size: clamp(2.5rem, 5vw, 4.5rem); margin-bottom: 20px; line-weight: 800;">
+            Gérez vos microcrédits <br><span style="color: #3b82f6;">simplement & efficacement</span>
+        </h1>
+        <p style="color: #94a3b8; font-size: 20px; margin-bottom: 35px; line-height: 1.6;">
+            MicroCrédit Pro est une plateforme moderne conçue pour simplifier la gestion des dossiers clients, l'amortissement des prêts, le suivi des paiements et la gestion automatique des pénalités de retard.
+        </p>
+        <div class="hero-actions" style="display: flex; justify-content: center; gap: 20px;">
+            {% if user.is_authenticated %}
+                <a href="{% url 'authentification:dashboard' %}" class="btn btn-primary" style="background: #3b82f6; box-shadow: 0 8px 18px rgba(59, 130, 246, 0.3);">
+                    Accéder au Tableau de Bord
+                </a>
+            {% else %}
+                <a href="{% url 'authentification:login' %}" class="btn btn-primary" style="background: #3b82f6; box-shadow: 0 8px 18px rgba(59, 130, 246, 0.3); padding: 16px 32px;">
+                    Se Connecter à l'Espace
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="page-container" style="margin-top: 60px;">
+    <div style="text-align: center; margin-bottom: 50px;">
+        <p class="eyebrow-dark" style="color: #3b82f6 !important;">Fonctionnalités Clés</p>
+        <h2 style="font-size: 32px; color: #0f172a; margin-top: 10px;">Tout ce dont vous avez besoin pour piloter votre activité</h2>
+    </div>
+
+    <div class="features-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; margin-bottom: 60px;">
+        <div class="feature-card" style="display: flex; flex-direction: column; align-items: flex-start; padding: 30px; background: white; border-radius: 20px; border: 1px solid #e2e8f0;">
+            <div class="feature-icon" style="background: #eff6ff; color: #3b82f6; font-size: 28px; width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">👤</div>
+            <h3 style="color: #0f172a; font-size: 18px; margin-bottom: 10px;">Gestion des Clients</h3>
+            <p style="color: #64748b; font-size: 14px; line-height: 1.5;">Créez et mettez à jour des fiches clients avec leurs pièces justificatives et secteurs d'activité.</p>
+        </div>
+
+        <div class="feature-card" style="display: flex; flex-direction: column; align-items: flex-start; padding: 30px; background: white; border-radius: 20px; border: 1px solid #e2e8f0;">
+            <div class="feature-icon" style="background: #f0fdf4; color: #16a34a; font-size: 28px; width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">💵</div>
+            <h3 style="color: #0f172a; font-size: 18px; margin-bottom: 10px;">Suivi des Prêts</h3>
+            <p style="color: #64748b; font-size: 14px; line-height: 1.5;">Gérez le cycle de vie des prêts de la demande de financement à la validation, l'activation et le solde.</p>
+        </div>
+
+        <div class="feature-card" style="display: flex; flex-direction: column; align-items: flex-start; padding: 30px; background: white; border-radius: 20px; border: 1px solid #e2e8f0;">
+            <div class="feature-icon" style="background: #faf5ff; color: #8b5cf6; font-size: 28px; width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">🧮</div>
+            <h3 style="color: #0f172a; font-size: 18px; margin-bottom: 10px;">Simulation & Amortissement</h3>
+            <p style="color: #64748b; font-size: 14px; line-height: 1.5;">Estimez instantanément les mensualités et visualisez les échéances de remboursement prévisionnelles.</p>
+        </div>
+
+        <div class="feature-card" style="display: flex; flex-direction: column; align-items: flex-start; padding: 30px; background: white; border-radius: 20px; border: 1px solid #e2e8f0;">
+            <div class="feature-icon" style="background: #fff7ed; color: #ea580c; font-size: 28px; width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">💳</div>
+            <h3 style="color: #0f172a; font-size: 18px; margin-bottom: 10px;">Remboursements Intégrés</h3>
+            <p style="color: #64748b; font-size: 14px; line-height: 1.5;">Enregistrez les versements et distribuez automatiquement les montants sur les différentes échéances.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

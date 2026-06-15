@@ -1,51 +1,127 @@
 {% extends 'base.html' %}
 
-{% block title %}Clients{% endblock %}
+{% block title %}Clients - MicroCrédit Pro{% endblock %}
 
 {% block content %}
-<div class="card">
-    <h2>Liste des clients</h2>
-    <p><a href="{% url 'clients:client_create' %}">Nouveau client</a></p>
+<section class="page-container">
 
-    <table class="styled-table">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nom</th>
-                <th>Téléphone</th>
-                <th>Secteur</th>
-                <th>Revenus estimés</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for client in page_obj.object_list %}
-                <tr>
-                    <td>{{ client.pk }}</td>
-                    <td><a href="{% url 'clients:client_detail' client.pk %}">{{ client.get_full_name }}</a></td>
-                    <td>{{ client.telephone }}</td>
-                    <td>{{ client.get_secteur_display }}</td>
-                    <td>{{ client.revenus_estimes }}</td>
-                    <td>
-                        <a href="{% url 'clients:client_update' client.pk %}">Modifier</a> |
-                        <a href="{% url 'clients:client_delete' client.pk %}">Supprimer</a>
-                    </td>
-                </tr>
-            {% empty %}
-                <tr>
-                    <td colspan="6">Aucun client trouvé.</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="page-header">
+        <div>
+            <p class="eyebrow-dark">Gestion des clients</p>
+            <h1>Liste des clients</h1>
+            <p>Consultez, recherchez et gérez les clients de l’agence.</p>
+        </div>
 
-    <div class="pagination">
-        {% if page_obj.has_previous %}
-            <a href="?page={{ page_obj.previous_page_number }}">Précédent</a>
-        {% endif %}
-        {% if page_obj.has_next %}
-            <a href="?page={{ page_obj.next_page_number }}">Suivant</a>
-        {% endif %}
+        <a href="{% url 'clients:client_create' %}" class="btn btn-primary">+ Nouveau client</a>
     </div>
-</div>
+
+    <div class="mini-stats">
+        <div class="mini-card">
+            <span>👥</span>
+            <div>
+                <p>Total clients</p>
+                <h3>{{ page_obj.paginator.count }}</h3>
+            </div>
+        </div>
+
+        <div class="mini-card">
+            <span>✅</span>
+            <div>
+                <p>Clients actifs</p>
+                <h3>{{ page_obj.paginator.count }}</h3>
+            </div>
+        </div>
+
+        <div class="mini-card">
+            <span>💰</span>
+            <div>
+                <p>Revenus suivis</p>
+                <h3>{{ total_revenues|floatformat:0 }} FCFA</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="search-panel clients-search">
+        <h3>🔍 Rechercher un client</h3>
+        <form method="get" action="">
+            <div class="search-grid clients-search-grid">
+                <input type="text" name="q" value="{{ query }}" placeholder="Nom, prénom, téléphone...">
+                <select name="secteur">
+                    <option value="">Tous les secteurs</option>
+                    {% for key, label in secteur_choices %}
+                        <option value="{{ key }}" {% if secteur == key %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button class="btn btn-primary" type="submit">Rechercher</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card table-card">
+        <div class="section-title">
+            <div>
+                <h2>Clients enregistrés</h2>
+                <p>Liste des clients disponibles dans le système.</p>
+            </div>
+        </div>
+
+        <table class="styled-table modern-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Client</th>
+                    <th>Téléphone</th>
+                    <th>Secteur</th>
+                    <th>Revenus estimés</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for client in page_obj.object_list %}
+                    <tr>
+                        <td>#{{ client.pk }}</td>
+
+                        <td>
+                            <a class="client-name" href="{% url 'clients:client_detail' client.pk %}">
+                                <span class="client-avatar">{{ client.get_full_name|first|upper }}</span>
+                                {{ client.get_full_name }}
+                            </a>
+                        </td>
+
+                        <td>{{ client.telephone }}</td>
+
+                        <td>
+                            <span class="badge badge-blue">{{ client.get_secteur_display }}</span>
+                        </td>
+
+                        <td><strong>{{ client.revenus_estimes }} FCFA</strong></td>
+
+                        <td>
+                            <div class="table-actions">
+                                <a href="{% url 'clients:client_update' client.pk %}" class="action-edit">Modifier</a>
+                                <a href="{% url 'clients:client_delete' client.pk %}" class="action-delete">Supprimer</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6">Aucun client trouvé.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}">← Précédent</a>
+            {% endif %}
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">Suivant →</a>
+            {% endif %}
+        </div>
+    </div>
+
+</section>
 {% endblock %}

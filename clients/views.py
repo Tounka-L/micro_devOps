@@ -10,11 +10,13 @@ Ce module définit les vues pour les opérations CRUD sur les clients:
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.core.paginator import Paginator
 from .models import Client
 from .forms import ClientForm
-
+from loans.models import Loan
+from payments.models import Payment
+from loans.models import Installment
 
 @login_required
 def client_list(request):
@@ -55,11 +57,13 @@ def client_list(request):
     page_obj = paginator.get_page(page_number)
     
     # Contexte pour le template
+    total_revenues = Client.objects.aggregate(Sum('revenus_estimes'))['revenus_estimes__sum'] or 0
     context = {
         'page_obj': page_obj,
         'query': query,
         'secteur': secteur,
         'secteur_choices': Client.SECTEUR_CHOICES,
+        'total_revenues': total_revenues,
     }
     
     return render(request, 'clients/client_list.html', context)

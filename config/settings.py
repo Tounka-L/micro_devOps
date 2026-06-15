@@ -131,3 +131,99 @@ LOGIN_URL = '/authentification/login/'
 LOGIN_REDIRECT_URL = '/authentification/dashboard/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# ==============================================================================
+# LOGGING - Fichiers de log pour les erreurs
+# ==============================================================================
+
+LOGS_DIR = BASE_DIR / 'logs'
+LOGS_DIR.mkdir(exist_ok=True)
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+
+    'formatters': {
+        'verbose': {
+            'format': '[{asctime}] {levelname} {name} {module}:{lineno} — {message}',
+            'style': '{',
+            'datefmt': '%Y-%m-%d %H:%M:%S',
+        },
+        'simple': {
+            'format': '[{asctime}] {levelname} — {message}',
+            'style': '{',
+            'datefmt': '%Y-%m-%d %H:%M:%S',
+        },
+    },
+
+    'handlers': {
+        # Affiche tous les messages dans la console (terminal)
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'simple',
+            'level': 'DEBUG',
+        },
+        # Écrit uniquement les ERREURS dans logs/errors.log
+        'error_file': {
+            'class': 'logging.handlers.RotatingFileHandler',
+            'filename': LOGS_DIR / 'errors.log',
+            'maxBytes': 5 * 1024 * 1024,  # 5 MB max par fichier
+            'backupCount': 5,              # Garde 5 archives
+            'formatter': 'verbose',
+            'level': 'ERROR',
+            'encoding': 'utf-8',
+        },
+        # Écrit TOUT (DEBUG et plus) dans logs/django.log
+        'general_file': {
+            'class': 'logging.handlers.RotatingFileHandler',
+            'filename': LOGS_DIR / 'django.log',
+            'maxBytes': 10 * 1024 * 1024,  # 10 MB max
+            'backupCount': 3,
+            'formatter': 'verbose',
+            'level': 'INFO',
+            'encoding': 'utf-8',
+        },
+    },
+
+    'loggers': {
+        # Logger principal Django
+        'django': {
+            'handlers': ['console', 'general_file', 'error_file'],
+            'level': 'INFO',
+            'propagate': False,
+        },
+        # Erreurs de requêtes Django
+        'django.request': {
+            'handlers': ['error_file', 'console'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+        # Erreurs de sécurité
+        'django.security': {
+            'handlers': ['error_file', 'console'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+        # Logger pour nos applications (clients, loans, payments, authentification)
+        'clients': {
+            'handlers': ['console', 'general_file', 'error_file'],
+            'level': 'DEBUG',
+            'propagate': False,
+        },
+        'loans': {
+            'handlers': ['console', 'general_file', 'error_file'],
+            'level': 'DEBUG',
+            'propagate': False,
+        },
+        'payments': {
+            'handlers': ['console', 'general_file', 'error_file'],
+            'level': 'DEBUG',
+            'propagate': False,
+        },
+        'authentification': {
+            'handlers': ['console', 'general_file', 'error_file'],
+            'level': 'DEBUG',
+            'propagate': False,
+        },
+    },
+}

@@ -63,3 +63,50 @@ class LoanLifecycleTestCase(TestCase):
         self.assertEqual(total_p, Decimal("300000.00"))
         self.assertEqual(total_i, Decimal("36000.00")) # 12% of 300000
 
+    def test_loan_simulation(self):
+        # 1. Login
+        from authentification.models import CustomUser
+        staff_user = CustomUser.objects.create_user(
+            username="staff_member_sim",
+            password="password123",
+            is_staff=True,
+            role="ADMIN"
+        )
+        self.client.force_login(staff_user)
+
+        # 2. POST request to simulation URL
+        response = self.client.post('/loans/simulation/', {
+            'montant': '500000.00',
+            'taux': '12.00',
+            'duree': '6',
+            'type_pret': 'Personnel',
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Tableau d'amortissement prévisionnel")
+        # Assert formatted amounts appear in the output
+        self.assertContains(response, "500000 FCFA")
+        self.assertContains(response, "60000 FCFA")
+        self.assertContains(response, "560000 FCFA")
+
+    def test_home_page(self):
+        # 1. Access as anonymous
+        response = self.client.get('/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Gérez vos microcrédits")
+        self.assertContains(response, "Se Connecter à l'Espace")
+
+        # 2. Access as authenticated
+        from authentification.models import CustomUser
+        staff_user = CustomUser.objects.create_user(
+            username="staff_member_home",
+            password="password123",
+            is_staff=True,
+            role="ADMIN"
+        )
+        self.client.force_login(staff_user)
+        response = self.client.get('/', follow=True)
+        # Should redirect to dashboard
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Dashboard")
+
+

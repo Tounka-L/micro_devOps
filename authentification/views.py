@@ -3,6 +3,15 @@ from django.contrib.auth import login as auth_login, logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib import messages
+from django.db.models import Sum
+from clients.models import Client
+from loans.models import Loan, Installment
+from payments.models import Payment
+
+def home_view(request):
+    if request.user.is_authenticated:
+        return redirect_dashboard_by_role(request.user)
+    return render(request, 'authentification/home.html')
 
 def login_view(request):
     if request.user.is_authenticated:
@@ -35,6 +44,7 @@ def dashboard_view(request):
         'active_loans': Loan.objects.filter(status='ACTIVE').count(),
         'completed_payments': Payment.objects.filter(status='COMPLETED').count(),
         'overdue_installments': Installment.objects.filter(status='OVERDUE').count(),
+        'total_amount_loaned': Loan.objects.filter(status__in=['APPROVED', 'ACTIVE', 'COMPLETED']).aggregate(Sum('montant_accorde'))['montant_accorde__sum'] or 0,
     }
     
     # Activités récentes: les 10 derniers prêts demandés

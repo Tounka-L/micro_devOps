@@ -19,10 +19,11 @@ from django.urls import include, path
 from django.conf.urls.static import static
 from django.views.generic import RedirectView
 
-from config import settings
+from django.conf import settings
+from authentification.views import home_view
 
 urlpatterns = [
-    path('', RedirectView.as_view(pattern_name='authentification:login', permanent=False)),
+    path('', home_view, name='home'),
     path('admin/', admin.site.urls),
     path('authentification/', include(('authentification.urls', 'authentification'), namespace='authentification')),
     path('clients/', include(('clients.urls', 'clients'), namespace='clients')),
