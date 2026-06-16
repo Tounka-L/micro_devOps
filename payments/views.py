@@ -356,3 +356,19 @@ def loan_payments(request, loan_id):
     }
     
     return render(request, 'payments/loan_payments.html', context)
+
+@login_required
+def alertes_retards(request):
+    context = {}
+    return render(request, 'payments/alertes_retards.html', context)
+
+@login_required
+def recu_paiement(request, pk):
+    payment = get_object_or_404(
+        Payment.objects.select_related('loan', 'loan__client'),
+        pk=pk
+    )
+    context = {
+        'payment': payment,
+    }
+    return render(request, 'payments/recu_paiement.html', context)

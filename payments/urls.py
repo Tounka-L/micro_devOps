@@ -1,22 +1,16 @@
 from django.urls import path
-from .views import (
-    payment_list,
-    payment_detail,
-    record_payment,
-    payment_create,
-    payment_update,
-    payment_delete,
-    loan_payments,
-)
+from . import views
 
-app_name = 'payments'
+
 
 urlpatterns = [
-    path('', payment_list, name='payment_list'),
-    path('nouveau/', payment_create, name='payment_create'),
-    path('enregistrer/<int:loan_id>/', record_payment, name='record_payment'),
-    path('<int:pk>/', payment_detail, name='payment_detail'),
-    path('<int:pk>/modifier/', payment_update, name='payment_update'),
-    path('<int:pk>/supprimer/', payment_delete, name='payment_delete'),
-    path('pret/<int:loan_id>/', loan_payments, name='loan_payments'),
+    path('', views.payment_list, name='payment_list'),
+    path('nouveau/', views.payment_create, name='payment_create'),
+    path('enregistrer/<int:loan_id>/', views.record_payment, name='record_payment'),
+    path('<int:pk>/', views.payment_detail, name='payment_detail'),
+    path('<int:pk>/modifier/', views.payment_update, name='payment_update'),
+    path('<int:pk>/supprimer/', views.payment_delete, name='payment_delete'),
+    path('pret/<int:loan_id>/', views.loan_payments, name='loan_payments'),
+    path('alertes/retards/', views.alertes_retards, name='alertes_retards'),
+    path('<int:pk>/recu/', views.recu_paiement, name='recu_paiement'),
 ]

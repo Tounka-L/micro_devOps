@@ -12,5 +12,5 @@
 <p><strong>Référence :</strong> {{ payment.reference }}</p>
 <p><strong>Statut :</strong> {{ payment.get_status_display }}</p>
 <p><strong>Notes :</strong> {{ payment.notes }}</p>
-<p><a href="{% url 'payments:payment_update' payment.pk %}">Modifier</a> | <a href="{% url 'payments:payment_delete' payment.pk %}">Supprimer</a></p>
+<p><a href="{% url 'payments:payment_update' payment.pk %}">Modifier</a> | <a href="{% url 'payments:payment_delete' payment.pk %}">Supprimer</a> | <a href="{% url 'payments:recu_paiement' payment.pk %}">🧾 Voir le reçu</a></p>
 {% endblock %}

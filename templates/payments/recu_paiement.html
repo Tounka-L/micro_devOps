@@ -1,19 +1,25 @@
 {% extends 'base.html' %}
 
+{% block title %}Reçu de paiement #{{ payment.id }}{% endblock %}
+
 {% block content %}
 <section class="container page-space">
     <div class="card">
         <h2>Reçu de paiement</h2>
 
-        <p><strong>Client :</strong> Moussa Traoré</p>
-        <p><strong>Prêt :</strong> Prêt #001</p>
-        <p><strong>Montant payé :</strong> 50 000 FCFA</p>
-        <p><strong>Date :</strong> 09/06/2026</p>
-        <p><strong>Agent :</strong> Djenni</p>
+        <p><strong>Client :</strong> {{ payment.loan.client.get_full_name }}</p>
+        <p><strong>Prêt :</strong> Prêt #{{ payment.loan.id }}</p>
+        <p><strong>Montant payé :</strong> {{ payment.amount }} FCFA</p>
+        <p><strong>Date :</strong> {{ payment.date_payment }}</p>
+        <p><strong>Méthode :</strong> {{ payment.get_payment_method_display }}</p>
+        <p><strong>Référence :</strong> {{ payment.reference }}</p>
+        <p><strong>Statut :</strong> {{ payment.get_status_display }}</p>
+        <p><strong>Agent :</strong> {{ request.user.get_full_name }}</p>
 
         <br>
 
-        <button class="btn">Imprimer le reçu</button>
+        <button class="btn" onclick="window.print()">🖨️ Imprimer le reçu</button>
+        <a href="{% url 'payments:payment_detail' payment.pk %}" class="btn">← Retour</a>
     </div>
 </section>
 {% endblock %}
