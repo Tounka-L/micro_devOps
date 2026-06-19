@@ -1,161 +1,25 @@
-{% extends 'base.html' %}
+{% extends 'admin_layout/base_admin.html' %}
 
-{% block title %}Dashboard - MicroCrédit Pro{% endblock %}
+{% block admin_title %}Dashboard{% endblock %}
 
-{% block content %}
+{% block admin_content %}
 
-<section class="hero-dashboard">
-    <div class="hero-text">
-        <h1>
-            Gérez vos microcrédits<br>
-            en toute <span>simplicité</span>
-        </h1>
+<div class="admin-hero">
+    <div class="admin-hero-badge">🏠 TABLEAU DE BORD</div>
+    <h1 class="admin-hero-title">Bienvenue, {{ request.user.username }} 👋</h1>
+    <p class="admin-hero-subtitle">
+        Vous êtes connecté à MicroCrédit Pro.
+    </p>
 
-        <p>
-            Une solution complète pour gérer vos clients, prêts, paiements,
-            remboursements et retards en toute sécurité.
-        </p>
-
-        <div class="hero-actions">
-            <a href="{% url 'loans:loan_create' %}" class="btn btn-primary">+ Nouveau prêt</a>
-            <a href="{% url 'clients:client_create' %}" class="btn btn-light">+ Nouveau client</a>
-            <a href="{% url 'loans:loan_list' %}" class="btn btn-light">📊 Rapports</a>
-        </div>
-    </div>
-
-    <div class="hero-card">
-        <div class="shield">🛡️</div>
-        <h3>Votre sécurité<br>Notre priorité</h3>
-        <p>Vos données sont protégées et vos opérations sont sécurisées.</p>
-    </div>
-</section>
-
-<section class="dashboard-container">
-
-    <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-icon">👥</div>
-            <div>
-                <p>Clients</p>
-                <h3>{{ stats.total_clients }}</h3>
-                <span>+12 ce mois</span>
-            </div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-icon">💼</div>
-            <div>
-                <p>Prêts actifs</p>
-                <h3>{{ stats.active_loans }}</h3>
-                <span>+5 ce mois</span>
-            </div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-icon">💰</div>
-            <div>
-                <p>Montant total prêté</p>
-                <h3>{{ stats.total_amount_loaned|floatformat:0 }} FCFA</h3>
-                <span>Cumulé</span>
-            </div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-icon">💳</div>
-            <div>
-                <p>Paiements reçus</p>
-                <h3>{{ stats.completed_payments }}</h3>
-                <span>+15% ce mois</span>
-            </div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-icon">⚠️</div>
-            <div>
-                <p>Retards</p>
-                <h3>{{ stats.overdue_installments }}</h3>
-                <span>-2 ce mois</span>
-            </div>
-        </div>
-    </div>
-
-    <div class="search-panel">
-        <h3>🔍 Rechercher un prêt</h3>
-        <form method="get" action="{% url 'loans:loan_list' %}">
-            <div class="search-grid" style="display: grid; grid-template-columns: 2fr 1fr auto; gap: 14px;">
-                <input type="text" name="q" placeholder="Nom du client, téléphone, motif...">
-                <select name="status">
-                    <option value="">Tous les statuts</option>
-                    <option value="PENDING">En attente</option>
-                    <option value="APPROVED">Approuvé</option>
-                    <option value="ACTIVE">Actif (en cours)</option>
-                    <option value="DEFAULTED">En défaut / retard</option>
-                    <option value="COMPLETED">Terminé (soldé)</option>
-                </select>
-                <button class="btn btn-primary" type="submit">Rechercher</button>
-            </div>
-        </form>
-    </div>
-
-    <div class="features-grid">
-        <a href="{% url 'clients:client_list' %}" class="feature-card">
-            <div class="feature-icon">👤</div>
-            <div>
-                <h3>Gestion des clients</h3>
-                <p>Ajouter, modifier et consulter vos clients</p>
-            </div>
-            <span>›</span>
+    <div class="admin-hero-actions">
+        <a href="{% url 'admin_panel:panel' %}" class="admin-btn admin-btn-solid">
+            Aller au panel admin
         </a>
 
-        <a href="{% url 'loans:loan_simulation' %}" class="feature-card">
-            <div class="feature-icon">🧮</div>
-            <div>
-                <h3>Simulation de prêt</h3>
-                <p>Simuler un prêt et voir le remboursement</p>
-            </div>
-            <span>›</span>
-        </a>
-
-        <a href="{% url 'loans:loan_list' %}" class="feature-card">
-            <div class="feature-icon">✅</div>
-            <div>
-                <h3>Validation des prêts</h3>
-                <p>Approuver ou refuser les demandes</p>
-            </div>
-            <span>›</span>
-        </a>
-
-        <a href="{% url 'payments:payment_list' %}" class="feature-card">
-            <div class="feature-icon">💳</div>
-            <div>
-                <h3>Enregistrer un paiement</h3>
-                <p>Gérer les remboursements clients</p>
-            </div>
-            <span>›</span>
-        </a>
-
-        <a href="#" class="feature-card">
-            <div class="feature-icon">⚠️</div>
-            <div>
-                <h3>Retards & pénalités</h3>
-                <p>Voir les retards et gérer les pénalités</p>
-            </div>
-            <span>›</span>
+        <a href="{% url 'admin_panel:clients' %}" class="admin-btn admin-btn-ghost">
+            Voir les clients
         </a>
     </div>
-
-    <div class="promo-card">
-        <div>
-            <h2>MicroCrédit Pro</h2>
-            <p>La solution complète pour gérer votre activité de microcrédit.</p>
-        </div>
-
-        <div>
-            <a href="#" class="btn btn-primary">📊 Voir les rapports</a>
-            <a href="#" class="btn btn-light">⚙️ Paramètres</a>
-        </div>
-    </div>
-
-</section>
+</div>
 
 {% endblock %}

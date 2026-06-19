@@ -1,0 +1,48 @@
+{% extends 'admin_layout/base_admin.html' %}
+{% block admin_title %}Sécurité & Audit{% endblock %}
+{% block nav_security %}active{% endblock %}
+
+{% block admin_content %}
+
+<!-- Hero Banner -->
+<div class="admin-hero">
+    <div class="admin-hero-badge">🛡️ SÉCURITÉ & AUDIT</div>
+    <h1 class="admin-hero-title">Sécurité Système</h1>
+    <p class="admin-hero-subtitle">
+        Surveillez les accès, les connexions et les actions sensibles dans le système.
+    </p>
+</div>
+
+<div class="admin-quick-grid">
+    <div class="admin-quick-card" style="cursor: default;">
+        <div class="admin-quick-icon">🔐</div>
+        <div>
+            <div class="admin-quick-label">Authentification</div>
+            <div class="admin-quick-desc">Gestion des mots de passe, des sessions et de l'accès à deux facteurs.</div>
+        </div>
+    </div>
+
+    <div class="admin-quick-card" style="cursor: default;">
+        <div class="admin-quick-icon">📝</div>
+        <div>
+            <div class="admin-quick-label">Journal d'audit</div>
+            <div class="admin-quick-desc">Traçabilité de toutes les actions effectuées par les utilisateurs du système.</div>
+        </div>
+    </div>
+
+    <div class="admin-quick-card" style="cursor: default;">
+        <div class="admin-quick-icon">🔒</div>
+        <div>
+            <div class="admin-quick-label">Contrôle des accès</div>
+            <div class="admin-quick-desc">Définition des rôles, permissions et restrictions par utilisateur.</div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-table-card" style="padding: 40px; text-align: center;">
+    <div style="font-size: 48px; margin-bottom: 16px;">🛡️</div>
+    <h3 style="font-size: 20px; font-weight: 700; color: #1e293b; margin-bottom: 8px;">Module Sécurité en cours de développement</h3>
+    <p style="color: #64748b; font-size: 15px;">Les logs d'accès et les outils d'audit avancés seront disponibles ici.</p>
+</div>
+
+{% endblock %}

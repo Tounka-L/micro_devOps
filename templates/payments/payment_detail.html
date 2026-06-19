@@ -1,16 +1,154 @@
-{% extends 'base.html' %}
+{% extends 'admin_layout/base_admin.html' %}
 
-{% block title %}Détails du paiement{% endblock %}
+{% block admin_title %}Détails paiement{% endblock %}
 
-{% block content %}
-<h1>Détails du paiement #{{ payment.id }}</h1>
-<p><strong>Prêt :</strong> <a href="{% url 'loans:loan_detail' payment.loan.pk %}">Prêt #{{ payment.loan.id }}</a></p>
-<p><strong>Client :</strong> {{ payment.loan.client.get_full_name }}</p>
-<p><strong>Montant :</strong> {{ payment.amount }} FCFA</p>
-<p><strong>Date :</strong> {{ payment.date_payment }}</p>
-<p><strong>Méthode :</strong> {{ payment.get_payment_method_display }}</p>
-<p><strong>Référence :</strong> {{ payment.reference }}</p>
-<p><strong>Statut :</strong> {{ payment.get_status_display }}</p>
-<p><strong>Notes :</strong> {{ payment.notes }}</p>
-<p><a href="{% url 'payments:payment_update' payment.pk %}">Modifier</a> | <a href="{% url 'payments:payment_delete' payment.pk %}">Supprimer</a></p>
+{% block admin_content %}
+
+<style>
+    .detail-page {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 25px;
+    }
+
+    .detail-hero {
+        background: linear-gradient(135deg, #1e1b4b, #4338ca);
+        color: white;
+        padding: 32px;
+        border-radius: 22px;
+        margin-bottom: 25px;
+    }
+
+    .detail-hero h1 {
+        color: white;
+        font-size: 34px;
+        margin-bottom: 8px;
+    }
+
+    .detail-hero p {
+        color: #c7d2fe;
+    }
+
+    .detail-card {
+        background: white;
+        border-radius: 22px;
+        padding: 30px;
+        box-shadow: 0 15px 40px rgba(15, 23, 42, 0.12);
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+    }
+
+    .detail-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        padding: 18px;
+        border-radius: 16px;
+    }
+
+    .detail-item span {
+        display: block;
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .detail-item strong {
+        color: #0f172a;
+        font-size: 18px;
+    }
+
+    .status-success {
+        color: #16a34a !important;
+    }
+
+    .detail-actions {
+        margin-top: 25px;
+        display: flex;
+        gap: 12px;
+    }
+
+    .btn-back {
+        background: #f1f5f9;
+        color: #334155;
+        padding: 13px 18px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 800;
+    }
+
+    .btn-print {
+        background: linear-gradient(135deg, #4f46e5, #6366f1);
+        color: white;
+        padding: 13px 18px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 800;
+    }
+</style>
+
+<div class="detail-page">
+
+    <div class="detail-hero">
+        <h1>💳 Paiement #{{ payment.id }}</h1>
+        <p>Détails du remboursement enregistré avec succès.</p>
+    </div>
+
+    <div class="detail-card">
+        <div class="detail-grid">
+
+            <div class="detail-item">
+                <span>Client</span>
+                <strong>{{ client.get_full_name }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Prêt concerné</span>
+                <strong>#{{ loan.id }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Montant payé</span>
+                <strong>{{ payment.amount }} FCFA</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Date du paiement</span>
+                <strong>{{ payment.date_payment }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Méthode</span>
+                <strong>{{ payment.get_payment_method_display }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Référence</span>
+                <strong>{{ payment.reference|default:"-" }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Statut</span>
+                <strong class="status-success">{{ payment.get_status_display }}</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Notes</span>
+                <strong>{{ payment.notes|default:"-" }}</strong>
+            </div>
+
+        </div>
+
+        <div class="detail-actions">
+            <a href="{% url 'payments:payment_list' %}" class="btn-back">← Retour aux paiements</a>
+            <a href="#" onclick="window.print()" class="btn-print">🖨️ Imprimer</a>
+        </div>
+    </div>
+
+</div>
+
 {% endblock %}

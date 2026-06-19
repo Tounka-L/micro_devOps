@@ -1,0 +1,155 @@
+{% extends 'admin_layout/base_admin.html' %}
+{% block admin_title %}Vue d'ensemble{% endblock %}
+{% block nav_overview %}active{% endblock %}
+
+{% block admin_content %}
+
+<!-- Hero Banner -->
+<div class="admin-hero">
+    <div class="admin-hero-badge">🏠 TABLEAU DE BORD</div>
+    <h1 class="admin-hero-title">Bienvenue, {{ request.user.username }} 👋</h1>
+    <p class="admin-hero-subtitle">
+        Supervisez l'activité de l'agence : clients, prêts, paiements et retards en temps réel.
+    </p>
+    <div class="admin-hero-actions">
+        <a href="{% url 'admin_panel:clients' %}" class="admin-btn admin-btn-ghost">👥 Gérer les clients</a>
+        <a href="{% url 'admin_panel:loans' %}" class="admin-btn admin-btn-solid">✅ Valider les prêts</a>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="admin-kpi-grid">
+    <div class="admin-kpi-card">
+        <div class="admin-kpi-icon indigo">👥</div>
+        <div>
+            <div class="admin-kpi-label">Total Clients</div>
+            <div class="admin-kpi-value">{{ stats.total_clients|default:"0" }}</div>
+            <div class="admin-kpi-trend up">↑ Actifs dans le système</div>
+        </div>
+    </div>
+
+    <div class="admin-kpi-card">
+        <div class="admin-kpi-icon green">💼</div>
+        <div>
+            <div class="admin-kpi-label">Prêts Actifs</div>
+            <div class="admin-kpi-value">{{ stats.active_loans|default:"0" }}</div>
+            <div class="admin-kpi-trend up">↑ En cours de remboursement</div>
+        </div>
+    </div>
+
+    <div class="admin-kpi-card">
+        <div class="admin-kpi-icon amber">⏳</div>
+        <div>
+            <div class="admin-kpi-label">En Attente</div>
+            <div class="admin-kpi-value">{{ stats.pending_loans|default:"0" }}</div>
+            <div class="admin-kpi-trend {% if stats.pending_loans > 0 %}down{% else %}up{% endif %}">
+                {% if stats.pending_loans > 0 %}⚠ Décision requise{% else %}✓ Aucun en attente{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-kpi-card">
+        <div class="admin-kpi-icon red">⚠️</div>
+        <div>
+            <div class="admin-kpi-label">Retards</div>
+            <div class="admin-kpi-value">{{ stats.overdue_installments|default:"0" }}</div>
+            <div class="admin-kpi-trend {% if stats.overdue_installments > 0 %}down{% else %}up{% endif %}">
+                {% if stats.overdue_installments > 0 %}⚠ Échéances dépassées{% else %}✓ Aucun retard{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="admin-quick-grid">
+    <a href="{% url 'admin_panel:loans' %}" class="admin-quick-card">
+        <div class="admin-quick-icon">✅</div>
+        <div>
+            <div class="admin-quick-label">Valider les prêts</div>
+            <div class="admin-quick-desc">Consulter les demandes en attente et prendre une décision.</div>
+        </div>
+        <span class="admin-quick-arrow">›</span>
+    </a>
+
+    <a href="{% url 'admin_panel:clients' %}" class="admin-quick-card">
+        <div class="admin-quick-icon">👥</div>
+        <div>
+            <div class="admin-quick-label">Contrôler les clients</div>
+            <div class="admin-quick-desc">Vérifier les dossiers, informations et historiques clients.</div>
+        </div>
+        <span class="admin-quick-arrow">›</span>
+    </a>
+
+    <a href="{% url 'admin_panel:payments' %}" class="admin-quick-card">
+        <div class="admin-quick-icon">💳</div>
+        <div>
+            <div class="admin-quick-label">Suivi paiements</div>
+            <div class="admin-quick-desc">Voir les remboursements enregistrés et paiements reçus.</div>
+        </div>
+        <span class="admin-quick-arrow">›</span>
+    </a>
+
+    <a href="{% url 'admin_panel:reports' %}" class="admin-quick-card">
+        <div class="admin-quick-icon">📊</div>
+        <div>
+            <div class="admin-quick-label">Rapports financiers</div>
+            <div class="admin-quick-desc">Analyser les statistiques de l'agence en détail.</div>
+        </div>
+        <span class="admin-quick-arrow">›</span>
+    </a>
+
+    <a href="{% url 'admin_panel:users' %}" class="admin-quick-card">
+        <div class="admin-quick-icon">👑</div>
+        <div>
+            <div class="admin-quick-label">Équipe Admin</div>
+            <div class="admin-quick-desc">Gérer les agents et administrateurs du système.</div>
+        </div>
+        <span class="admin-quick-arrow">›</span>
+    </a>
+
+    <a href="{% url 'admin_panel:security' %}" class="admin-quick-card">
+        <div class="admin-quick-icon">🛡️</div>
+        <div>
+            <div class="admin-quick-label">Sécurité &amp; Audit</div>
+            <div class="admin-quick-desc">Consulter les logs et paramètres de sécurité.</div>
+        </div>
+        <span class="admin-quick-arrow">›</span>
+    </a>
+</div>
+
+<!-- Recent Activity -->
+<div class="admin-table-card">
+    <div class="admin-table-header">
+        <div class="admin-table-title">
+            Activité récente
+            <span>{{ recent_activities|length }} événements</span>
+        </div>
+        <div class="admin-table-actions-row">
+            <a href="{% url 'admin_panel:loans' %}" class="admin-btn admin-btn-ghost" style="padding: 8px 16px; font-size: 13px; color: #334155; border: 1px solid #e2e8f0; background: white;">Voir tout ›</a>
+        </div>
+    </div>
+    <div style="padding: 8px 24px 20px;">
+        <ul class="admin-activity-list">
+            {% for activity in recent_activities %}
+            <li class="admin-activity-item">
+                <div class="admin-activity-dot">
+                    {% if 'prêt' in activity.action|lower %}💼{% else %}💳{% endif %}
+                </div>
+                <div style="flex: 1;">
+                    <div class="admin-activity-text">
+                        <strong>{{ activity.client.get_full_name }}</strong> — {{ activity.action }}
+                    </div>
+                    <div class="admin-activity-date">{{ activity.date|date:"d/m/Y H:i" }}</div>
+                </div>
+                <a href="{{ activity.url }}" class="admin-action-btn admin-action-view">Voir</a>
+            </li>
+            {% empty %}
+            <li style="padding: 20px 0; color: #64748b; text-align: center; font-size: 14px;">
+                Aucune activité récente.
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+{% endblock %}

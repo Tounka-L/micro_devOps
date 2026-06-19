@@ -1,0 +1,79 @@
+{% extends 'admin_layout/base_admin.html' %}
+{% block admin_title %}Équipe Admin{% endblock %}
+{% block nav_users %}active{% endblock %}
+
+{% block admin_content %}
+
+<!-- Hero Banner -->
+<div class="admin-hero">
+    <div class="admin-hero-badge">👑 SÉCURITÉ & AUDIT</div>
+    <h1 class="admin-hero-title">Équipe Système</h1>
+    <p class="admin-hero-subtitle">
+        Gérez les accès, rôles et privilèges de l'équipe d'administration et des agents.
+    </p>
+    <div class="admin-hero-actions">
+        <a href="/admin/" class="admin-btn admin-btn-solid">
+            👑 Ajouter un Membre
+        </a>
+    </div>
+</div>
+
+<!-- Data Table -->
+<div class="admin-table-card">
+    <div class="admin-table-header">
+        <div class="admin-table-title">
+            Membres de l'équipe
+            <span>{{ users|length }} compte(s)</span>
+        </div>
+    </div>
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Utilisateur</th>
+                    <th>Email</th>
+                    <th>Rôle</th>
+                    <th>Dernière connexion</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>
+                        <div class="admin-cell-user">
+                            <div class="admin-cell-avatar">
+                                {{ u.username|first|upper }}
+                            </div>
+                            <div>
+                                <div class="admin-cell-name">{% if u.first_name %}{{ u.first_name }} {{ u.last_name }}{%
+                                    else %}{{ u.username }}{% endif %}</div>
+                                <div class="admin-cell-sub">@{{ u.username }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ u.email|default:"-" }}</td>
+                    <td>
+                        <div class="admin-badge 
+                            {% if u.role == 'ADMIN' %}admin-badge-approved
+                            {% elif u.role == 'AGENT' %}admin-badge-pending
+                            {% else %}admin-badge-rejected{% endif %}">
+                            {{ u.get_role_display|default:"Utilisateur standard" }}
+                            {% if u.is_superuser %} (Superuser){% endif %}
+                        </div>
+                    </td>
+                    <td style="color: #64748b; font-size: 13px;">{{ u.last_login|date:"d/m/Y H:i"|default:"Jamais" }}
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 8px;">
+                            <a href="#" class="admin-action-btn admin-action-edit">Modifier</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

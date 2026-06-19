@@ -1,0 +1,160 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - Connexion | Micro Crédit Pro</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            color: #fff;
+        }
+        .admin-login-container {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            color: #0f172a;
+        }
+        .admin-login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .admin-login-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--indigo, #6366f1);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+            margin: 0 auto 16px;
+            box-shadow: 0 8px 20px rgba(99,102,241,0.3);
+        }
+        .admin-login-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+        .admin-login-subtitle {
+            font-size: 14px;
+            color: #64748b;
+        }
+        .admin-login-form .form-group {
+            margin-bottom: 20px;
+        }
+        .admin-login-form label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+        .admin-login-form input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 15px;
+            background: #f8fafc;
+            color: #0f172a;
+            transition: all 0.2s;
+            box-sizing: border-box;
+        }
+        .admin-login-form input:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99,102,241,0.15);
+            background: #ffffff;
+        }
+        .admin-btn-login {
+            width: 100%;
+            padding: 14px;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+            box-shadow: 0 4px 14px rgba(99,102,241,0.3);
+        }
+        .admin-btn-login:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99,102,241,0.4);
+        }
+        .admin-messages {
+            margin-bottom: 20px;
+        }
+        .admin-alert {
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .admin-alert.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .admin-alert.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-login-container">
+        <div class="admin-login-header">
+            <div class="admin-login-icon">🔐</div>
+            <h1 class="admin-login-title">Administration</h1>
+            <p class="admin-login-subtitle">Connectez-vous pour accéder au panel de gestion</p>
+        </div>
+
+        {% if messages %}
+        <div class="admin-messages">
+            {% for message in messages %}
+            <div class="admin-alert {% if message.tags %}{{ message.tags }}{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" class="admin-login-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="id_username">Nom d'utilisateur</label>
+                {{ form.username }}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_password">Mot de passe</label>
+                {{ form.password }}
+            </div>
+
+            <button type="submit" class="admin-btn-login">Se connecter</button>
+        </form>
+    </div>
+</body>
+</html>

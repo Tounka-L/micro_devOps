@@ -1,0 +1,65 @@
+{% extends 'admin_layout/base_admin.html' %}
+{% block admin_title %}Rapports Financiers{% endblock %}
+{% block nav_reports %}active{% endblock %}
+
+{% block admin_content %}
+
+<!-- Hero Banner -->
+<div class="admin-hero">
+    <div class="admin-hero-badge">📊 ANALYSES</div>
+    <h1 class="admin-hero-title">Rapports Financiers</h1>
+    <p class="admin-hero-subtitle">
+        Analysez les performances de l'agence : volumes de prêts, taux de remboursement et retards.
+    </p>
+    <div class="admin-hero-actions">
+        <a href="#" class="admin-btn admin-btn-ghost">📄 Exporter PDF</a>
+    </div>
+</div>
+
+<!-- KPI Summary -->
+<div class="admin-kpi-grid">
+    <div class="admin-kpi-card">
+        <div class="admin-kpi-icon indigo">💰</div>
+        <div>
+            <div class="admin-kpi-label">Volume total prêté</div>
+            <div class="admin-kpi-value">{{ stats.total_amount_loaned|floatformat:0|default:"0" }}</div>
+            <div class="admin-kpi-trend up">FCFA engagés</div>
+        </div>
+    </div>
+    <div class="admin-kpi-card">
+        <div class="admin-kpi-icon green">💳</div>
+        <div>
+            <div class="admin-kpi-label">Paiements reçus</div>
+            <div class="admin-kpi-value">{{ stats.completed_payments|default:"0" }}</div>
+            <div class="admin-kpi-trend up">↑ Transactions validées</div>
+        </div>
+    </div>
+    <div class="admin-kpi-card">
+        <div class="admin-kpi-icon amber">📋</div>
+        <div>
+            <div class="admin-kpi-label">Prêts en attente</div>
+            <div class="admin-kpi-value">{{ stats.pending_loans|default:"0" }}</div>
+            <div class="admin-kpi-trend {% if stats.pending_loans > 0 %}down{% else %}up{% endif %}">
+                {% if stats.pending_loans > 0 %}⚠ Décision requise{% else %}✓ Aucun{% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="admin-kpi-card">
+        <div class="admin-kpi-icon red">⚠️</div>
+        <div>
+            <div class="admin-kpi-label">Impayés</div>
+            <div class="admin-kpi-value">{{ stats.overdue_installments|default:"0" }}</div>
+            <div class="admin-kpi-trend {% if stats.overdue_installments > 0 %}down{% else %}up{% endif %}">
+                {% if stats.overdue_installments > 0 %}⚠ À recouvrer{% else %}✓ Aucun retard{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-table-card" style="padding: 40px; text-align: center;">
+    <div style="font-size: 48px; margin-bottom: 16px;">📊</div>
+    <h3 style="font-size: 20px; font-weight: 700; color: #1e293b; margin-bottom: 8px;">Rapports détaillés en cours de développement</h3>
+    <p style="color: #64748b; font-size: 15px;">Des graphiques et analyses avancées seront disponibles ici très prochainement.</p>
+</div>
+
+{% endblock %}

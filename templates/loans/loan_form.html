@@ -1,56 +1,159 @@
-{% extends 'base.html' %}
+{% extends 'admin_layout/base_admin.html' %}
 
-{% block title %}{{ title|default:'Prêt' }}{% endblock %}
+{% block admin_title %}Nouveau prêt{% endblock %}
+{% block nav_loans %}active{% endblock %}
 
-{% block content %}
-<div class="card">
-    <h2>{{ title|default:'Prêt' }}</h2>
+{% block admin_content %}
 
-    <form method="post">
-        {% csrf_token %}
+<style>
+    .loan-form-page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 30px;
+    }
 
-        {% if loan %}
-            <div class="form-group">
-                <label for="montant_accorde">Montant accordé</label>
-                <input id="montant_accorde" name="montant_accorde" type="number" step="0.01" value="{{ loan.montant_accorde|default:'' }}" required>
-            </div>
-            <div class="form-group">
-                <label for="taux_interet">Taux d'intérêt (%)</label>
-                <input id="taux_interet" name="taux_interet" type="number" step="0.01" value="{{ loan.taux_interet|default:'' }}" required>
-            </div>
-            <div class="form-group">
-                <label for="notes">Notes</label>
-                <textarea id="notes" name="notes">{{ loan.notes }}</textarea>
-            </div>
-        {% else %}
-            <div class="form-group">
-                <label for="client">Client</label>
-                <select id="client" name="client" required>
-                    <option value="">Choisir un client</option>
-                    {% for cl in clients %}
-                        <option value="{{ cl.pk }}" {% if client and client.pk == cl.pk %}selected{% endif %}>{{ cl.get_full_name }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="montant_demande">Montant demandé</label>
-                <input id="montant_demande" name="montant_demande" type="number" step="0.01" value="{{ request.POST.montant_demande|default:'' }}" required>
-            </div>
-            <div class="form-group">
-                <label for="duree_mois">Durée (mois)</label>
-                <input id="duree_mois" name="duree_mois" type="number" value="{{ request.POST.duree_mois|default:'' }}" required>
-            </div>
-            <div class="form-group">
-                <label for="taux_interet">Taux d'intérêt (%)</label>
-                <input id="taux_interet" name="taux_interet" type="number" step="0.01" value="{{ request.POST.taux_interet|default:'' }}" required>
-            </div>
-            <div class="form-group">
-                <label for="motif">Motif</label>
-                <textarea id="motif" name="motif" required>{{ request.POST.motif|default:'' }}</textarea>
-            </div>
-        {% endif %}
+    .loan-form-hero {
+        background: linear-gradient(135deg, #1e1b4b, #4338ca);
+        color: white;
+        padding: 35px;
+        border-radius: 22px;
+        margin-bottom: 25px;
+    }
 
-        <button class="btn" type="submit">{{ title|default:'Enregistrer' }}</button>
-    </form>
+    .loan-form-hero h1 {
+        color: white;
+        font-size: 34px;
+        margin-bottom: 8px;
+    }
+
+    .loan-form-hero p {
+        color: #c7d2fe;
+    }
+
+    .loan-form-back {
+        display: inline-block;
+        margin-top: 15px;
+        background: white;
+        color: #4f46e5;
+        padding: 12px 18px;
+        border-radius: 12px;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .loan-form-card {
+        background: white;
+        padding: 35px;
+        border-radius: 22px;
+        box-shadow: 0 15px 40px rgba(15, 23, 42, 0.12);
+    }
+
+    .loan-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+    }
+
+    .loan-field {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .loan-field.full {
+        grid-column: 1 / -1;
+    }
+
+    .loan-field label {
+        font-weight: 800;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+    .loan-field input,
+    .loan-field select,
+    .loan-field textarea {
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px solid #cbd5e1;
+        border-radius: 14px;
+        background: #f8fafc;
+        font-size: 15px;
+    }
+
+    .loan-save-btn {
+        margin-top: 22px;
+        background: linear-gradient(135deg, #4f46e5, #6366f1);
+        color: white;
+        padding: 15px 28px;
+        border: none;
+        border-radius: 14px;
+        font-weight: 900;
+        cursor: pointer;
+    }
+</style>
+
+<div class="loan-form-page">
+
+    <div class="loan-form-hero">
+        <h1>💼 Nouveau prêt</h1>
+        <p>Créez une nouvelle demande de prêt pour un client.</p>
+
+        <a href="{% url 'admin_panel:loans' %}" class="loan-form-back">
+            ← Retour aux prêts
+        </a>
+    </div>
+
+    <div class="loan-form-card">
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="loan-grid">
+
+                <div class="loan-field full">
+                    <label>Client concerné</label>
+                    <select name="client" required>
+                        <option value="">Sélectionner un client</option>
+
+                        {% for c in clients %}
+                        <option value="{{ c.id }}">
+                            {{ c.get_full_name }} — {{ c.get_telephone_formatte }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="loan-field">
+                    <label>Montant demandé</label>
+                    <input type="number" name="montant_demande" placeholder="Ex : 500000" required>
+                </div>
+
+                <div class="loan-field">
+                    <label>Durée du prêt</label>
+                    <input type="number" name="duree_mois" placeholder="Ex : 12" required>
+                </div>
+
+                <div class="loan-field">
+                    <label>Taux d'intérêt (%)</label>
+                    <input type="number" name="taux_interet" step="0.01" placeholder="Ex : 10" required>
+                </div>
+
+                <div class="loan-field full">
+                    <label>Motif du prêt</label>
+                    <textarea name="motif" rows="4" placeholder="Ex : Financement d'une activité commerciale..."
+                        required></textarea>
+                </div>
+
+            </div>
+
+            <button type="submit" class="loan-save-btn">
+                ✅ Enregistrer le prêt
+            </button>
+
+        </form>
+
+    </div>
+
 </div>
+
 {% endblock %}

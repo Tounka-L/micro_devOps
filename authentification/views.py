@@ -1,13 +1,13 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login as auth_login, logout as auth_logout
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.db.models import Sum
+
 from clients.models import Client
 from loans.models import Loan, Installment
 from payments.models import Payment
-
 def home_view(request):
     if request.user.is_authenticated:
         return redirect_dashboard_by_role(request.user)
@@ -81,5 +81,5 @@ def dashboard_view(request):
 
 def redirect_dashboard_by_role(user):
     if user.role == 'ADMIN':
-        return redirect('authentification:dashboard')
+        return redirect('admin_panel:panel')
     return redirect('clients:client_list')

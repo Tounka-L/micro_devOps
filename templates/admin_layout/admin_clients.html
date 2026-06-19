@@ -1,0 +1,156 @@
+{% extends 'admin_layout/base_admin.html' %}
+{% block admin_title %}Répertoire Clients{% endblock %}
+{% block nav_clients %}active{% endblock %}
+
+{% block admin_content %}
+
+<!-- Hero Banner -->
+<div class="admin-hero">
+    <div class="admin-hero-badge">👥 BASE DE DONNÉES</div>
+    <h1 class="admin-hero-title">Répertoire Clients</h1>
+    <p class="admin-hero-subtitle">
+        Auditez et gérez tous les clients de la plateforme.
+    </p>
+
+    <div class="admin-hero-actions">
+        <a href="#" class="admin-btn admin-btn-ghost">📄 Exporter CSV</a>
+        <a href="{% url 'clients:client_create' %}" class="admin-btn admin-btn-solid">
+            ➕ Nouveau Client
+        </a>
+    </div>
+</div>
+
+<!-- Filter Panel -->
+<div class="admin-filter-panel">
+    <form method="get" class="admin-filter-row">
+
+        <div class="admin-filter-group" style="grid-column: span 2;">
+            <label>Recherche</label>
+
+            <div class="admin-filter-search-wrapper">
+                <div class="admin-filter-search-icon">🔍</div>
+
+                <input type="text" name="q" value="{{ query }}" placeholder="Nom, téléphone...">
+            </div>
+        </div>
+
+        <div class="admin-filter-group">
+            <label>&nbsp;</label>
+
+            <button type="submit" class="admin-btn admin-btn-solid"
+                style="width:100%;justify-content:center;padding:10px;">
+                Filtrer
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<!-- Data Table -->
+<div class="admin-table-card">
+
+    <div class="admin-table-header">
+        <div class="admin-table-title">
+            Liste des clients
+            <span>{{ clients|length }} trouvé(s)</span>
+        </div>
+    </div>
+
+    <div class="admin-table-wrapper">
+
+        <table class="admin-table">
+
+            <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Téléphone</th>
+                    <th>Secteur d'activité</th>
+                    <th>Revenus Est.</th>
+                    <th>Inscription</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for client in clients %}
+                <tr>
+
+                    <td>
+                        <div class="admin-cell-user">
+
+                            <div class="admin-cell-avatar">
+                                {{ client.prenom|first|upper }}{{ client.nom|first|upper }}
+                            </div>
+
+                            <div>
+                                <div class="admin-cell-name">
+                                    {{ client.get_full_name }}
+                                </div>
+
+                                <div class="admin-cell-sub">
+                                    ID: #{{ client.id }}
+                                </div>
+                            </div>
+
+                        </div>
+                    </td>
+
+                    <td>
+                        {{ client.get_telephone_formatte }}
+                    </td>
+
+                    <td>
+                        <div class="admin-badge admin-badge-rejected">
+                            {{ client.get_secteur_display }}
+                        </div>
+                    </td>
+
+                    <td>
+                        <strong>
+                            {{ client.revenus_estimes|floatformat:0 }} FCFA
+                        </strong>
+                    </td>
+
+                    <td style="color:#64748b;font-size:13px;">
+                        {{ client.date_creation|date:"d/m/Y" }}
+                    </td>
+
+                    <td>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+
+                            <a href="{% url 'clients:client_detail' client.id %}"
+                                class="admin-action-btn admin-action-view">
+                                📁 Dossier
+                            </a>
+
+                            <a href="{% url 'clients:client_detail' client.id %}"
+                                class="admin-action-btn admin-action-edit">
+                                🕒 Historique
+                            </a>
+
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6" style="text-align:center;padding:40px;color:#64748b;">
+                        Aucun client trouvé avec ces critères.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

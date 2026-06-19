@@ -1,13 +1,98 @@
-{% extends 'base.html' %}
+{% extends 'admin_layout/base_admin.html' %}
 
-{% block title %}Confirmation suppression client{% endblock %}
+{% block admin_title %}Supprimer client{% endblock %}
+{% block nav_clients %}active{% endblock %}
 
-{% block content %}
-<h1>Supprimer un client</h1>
-<p>Voulez-vous vraiment supprimer le client <strong>{{ client.get_full_name }}</strong> ?</p>
-<form method="post">
-    {% csrf_token %}
-    <button type="submit">Oui, supprimer</button>
-    <a href="{% url 'clients:client_detail' client.pk %}">Annuler</a>
-</form>
+{% block admin_content %}
+
+<style>
+    .delete-page {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 30px;
+    }
+
+    .delete-card {
+        background: white;
+        border-radius: 24px;
+        padding: 35px;
+        box-shadow: 0 15px 40px rgba(15, 23, 42, 0.12);
+        border-left: 6px solid #ef4444;
+    }
+
+    .delete-card h1 {
+        color: #991b1b;
+        font-size: 30px;
+        margin-bottom: 12px;
+    }
+
+    .delete-card p {
+        color: #475569;
+        font-size: 16px;
+        margin-bottom: 20px;
+    }
+
+    .delete-warning {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 16px;
+        border-radius: 14px;
+        margin-bottom: 24px;
+        font-weight: 700;
+    }
+
+    .delete-actions {
+        display: flex;
+        gap: 12px;
+    }
+
+    .btn-cancel {
+        background: #f1f5f9;
+        color: #334155;
+        padding: 13px 18px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 800;
+    }
+
+    .btn-delete {
+        background: #ef4444;
+        color: white;
+        padding: 13px 18px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 900;
+        cursor: pointer;
+    }
+</style>
+
+<div class="delete-page">
+    <div class="delete-card">
+        <h1>🗑️ Supprimer le client</h1>
+
+        <p>
+            Voulez-vous vraiment supprimer le client
+            <strong>{{ client.get_full_name }}</strong> ?
+        </p>
+
+        <div class="delete-warning">
+            ⚠️ Cette action est définitive. Le client sera supprimé du système.
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="delete-actions">
+                <a href="{% url 'admin_panel:clients' %}" class="btn-cancel">
+                    Annuler
+                </a>
+
+                <button type="submit" class="btn-delete">
+                    Confirmer la suppression
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 {% endblock %}
