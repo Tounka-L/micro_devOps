@@ -1,0 +1,56 @@
+{% extends 'agent_layout/base_agent.html' %}
+
+{% block agent_title %}Dashboard Agent{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block agent_content %}
+
+<div class="admin-hero">
+    <div class="admin-hero-badge">🏠 TABLEAU DE BORD</div>
+    <h1 class="admin-hero-title">Bienvenue, {{ request.user.username }} 👋</h1>
+    <p class="admin-hero-subtitle">
+        Voici vos actions du jour chez MicroCrédit Pro.
+    </p>
+</div>
+
+<div class="features-grid">
+
+    <a href="{% url 'clients:client_list' %}" class="feature-card">
+        <div class="feature-icon">👤</div>
+        <div>
+            <h3>Mes clients</h3>
+            <p>Enregistrer et consulter vos clients</p>
+        </div>
+        <span>›</span>
+    </a>
+
+    <a href="{% url 'loans:loan_simulation' %}" class="feature-card">
+        <div class="feature-icon">🧮</div>
+        <div>
+            <h3>Nouvelle demande de prêt</h3>
+            <p>Simuler un prêt pour un client</p>
+        </div>
+        <span>›</span>
+    </a>
+
+    <a href="{% url 'payments:payment_list' %}" class="feature-card">
+        <div class="feature-icon">💳</div>
+        <div>
+            <h3>Enregistrer un paiement</h3>
+            <p>Gérer les remboursements clients</p>
+        </div>
+        <span>›</span>
+    </a>
+
+    <a href="{% url 'payments:alertes_retards' %}" class="feature-card">
+        <div class="feature-icon">⚠️</div>
+        <div>
+            <h3>Retards & pénalités</h3>
+            <p>Voir les clients en retard</p>
+        </div>
+        <span>›</span>
+    </a>
+
+</div>
+
+{% endblock %}
