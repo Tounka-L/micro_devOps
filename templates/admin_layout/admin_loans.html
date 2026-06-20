@@ -1,0 +1,114 @@
+{% extends 'admin_layout/base_admin.html' %}
+{% block admin_title %}Opérations de Prêt{% endblock %}
+{% block nav_loans %}active{% endblock %}
+
+{% block admin_content %}
+
+<!-- Hero Banner -->
+<div class="admin-hero">
+    <div class="admin-hero-badge">💼 GESTION FINANCIÈRE</div>
+    <h1 class="admin-hero-title">Opérations de Prêt</h1>
+    <p class="admin-hero-subtitle">
+        Contrôlez, validez et suivez l'ensemble des prêts de l'agence.
+    </p>
+    <div class="admin-hero-actions">
+        <a href="#" class="admin-btn admin-btn-ghost">📄 Exporter CSV</a>
+        <a href="{% url 'loans:loan_create' %}" class="admin-btn admin-btn-solid">➕ Nouveau Prêt</a>
+    </div>
+</div>
+
+<!-- Filter Panel -->
+<div class="admin-filter-panel">
+    <form method="get" class="admin-filter-row">
+        <div class="admin-filter-group" style="flex: 2;">
+            <label>Recherche Client</label>
+            <div class="admin-filter-search-wrapper">
+                <div class="admin-filter-search-icon">🔍</div>
+                <input type="text" name="q" value="{{ query }}" placeholder="Nom, téléphone...">
+            </div>
+        </div>
+
+        <div class="admin-filter-group" style="flex: 1;">
+            <label>Statut</label>
+            <select name="status">
+                <option value="">Tous les statuts</option>
+                {% for code, label in status_choices %}
+                <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="admin-filter-group" style="width: 120px;">
+            <label>&nbsp;</label>
+            <button type="submit" class="admin-btn admin-btn-solid" style="width: 100%; justify-content: center; padding: 10px;">Filtrer</button>
+        </div>
+    </form>
+</div>
+
+<!-- Data Table -->
+<div class="admin-table-card">
+    <div class="admin-table-header">
+        <div class="admin-table-title">
+            Liste des prêts
+            <span>{{ loans|length }} dossier(s)</span>
+        </div>
+    </div>
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Montant</th>
+                    <th>Motif</th>
+                    <th>Statut</th>
+                    <th>Date de demande</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for loan in loans %}
+                <tr>
+                    <td>
+                        <div class="admin-cell-user">
+                            <div class="admin-cell-avatar">
+                                {{ loan.client.prenom|first|upper }}{{ loan.client.nom|first|upper }}
+                            </div>
+                            <div>
+                                <div class="admin-cell-name">{{ loan.client.get_full_name }}</div>
+                                <div class="admin-cell-sub">ID Prêt: #{{ loan.id }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><strong>{{ loan.montant_demande|floatformat:0 }} FCFA</strong></td>
+                    <td style="color: #64748b;">{{ loan.motif|truncatechars:30 }}</td>
+                    <td>
+                        <div class="admin-badge 
+                            {% if loan.status == 'PENDING' %}admin-badge-pending
+                            {% elif loan.status == 'APPROVED' %}admin-badge-approved
+                            {% elif loan.status == 'ACTIVE' %}admin-badge-active
+                            {% elif loan.status == 'DEFAULTED' %}admin-badge-overdue
+                            {% elif loan.status == 'COMPLETED' %}admin-badge-completed
+                            {% else %}admin-badge-rejected{% endif %}">
+                            {{ loan.get_status_display }}
+                        </div>
+                    </td>
+                    <td style="color: #64748b; font-size: 13px;">{{ loan.date_demande|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        <div style="display: flex; gap: 8px;">
+                            <a href="{% url 'loans:loan_detail' loan.id %}" class="admin-action-btn admin-action-view">Examiner</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 40px; color: #64748b;">
+                        Aucun prêt ne correspond à vos filtres.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

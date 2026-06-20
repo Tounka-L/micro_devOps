@@ -1,27 +1,300 @@
-{% extends 'base.html' %}
+{% extends 'admin_layout/base_admin.html' %}
 
-{% block title %}Détails du client{% endblock %}
+{% block admin_title %}Historique client{% endblock %}
+{% block nav_clients %}active{% endblock %}
 
-{% block content %}
-<h1>Détails du client</h1>
-<p><strong>Nom :</strong> {{ client.get_full_name }}</p>
-<p><strong>Téléphone :</strong> {{ client.telephone }}</p>
-<p><strong>Adresse :</strong> {{ client.adresse }}</p>
-<p><strong>Secteur :</strong> {{ client.get_secteur_display }}</p>
-<p><strong>Revenus estimés :</strong> {{ client.revenus_estimes }}</p>
-<p><strong>Date de création :</strong> {{ client.date_creation }}</p>
+{% block admin_content %}
 
-<h2>Prêts associés</h2>
-<p><a href="{% url 'loans:loan_create_for_client' client.pk %}" class="btn">Demander un prêt</a></p>
-{% if loans %}
-    <ul>
-    {% for loan in loans %}
-        <li><a href="{% url 'loans:loan_detail' loan.pk %}">Prêt #{{ loan.id }} - {{ loan.get_status_display|default:loan.status }}</a></li>
-    {% endfor %}
-    </ul>
-{% else %}
-    <p>Aucun prêt trouvé pour ce client.</p>
-{% endif %}
+<style>
+    .client-detail-page {
+        max-width: 1150px;
+        margin: 0 auto;
+        padding: 25px;
+    }
 
-<p><a href="{% url 'clients:client_update' client.pk %}" class="btn" style="background: #475569;">Modifier</a> | <a href="{% url 'clients:client_delete' client.pk %}" class="btn" style="background: #b91c1c;">Supprimer</a></p>
+    .client-detail-hero {
+        background: linear-gradient(135deg, #1e1b4b, #4338ca);
+        color: white;
+        padding: 34px;
+        border-radius: 24px;
+        margin-bottom: 24px;
+    }
+
+    .client-detail-hero h1 {
+        color: white;
+        font-size: 34px;
+        margin-bottom: 8px;
+    }
+
+    .client-detail-hero p {
+        color: #c7d2fe;
+    }
+
+    .client-detail-actions {
+        margin-top: 18px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .client-detail-btn {
+        display: inline-block;
+        padding: 12px 18px;
+        border-radius: 12px;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .client-detail-btn.primary {
+        background: white;
+        color: #4f46e5;
+    }
+
+    .client-detail-btn.secondary {
+        background: rgba(255, 255, 255, 0.14);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .client-summary-grid {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 22px;
+        margin-bottom: 24px;
+    }
+
+    .client-profile-card,
+    .client-history-card {
+        background: white;
+        border-radius: 22px;
+        padding: 28px;
+        box-shadow: 0 15px 40px rgba(15, 23, 42, 0.10);
+    }
+
+    .client-avatar-big {
+        width: 90px;
+        height: 90px;
+        border-radius: 24px;
+        background: #e0e7ff;
+        color: #4f46e5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 34px;
+        font-weight: 900;
+        margin-bottom: 16px;
+    }
+
+    .client-profile-card h2 {
+        color: #0f172a;
+        margin-bottom: 6px;
+    }
+
+    .client-profile-card p {
+        color: #64748b;
+        margin-bottom: 18px;
+    }
+
+    .info-list {
+        display: grid;
+        gap: 12px;
+    }
+
+    .info-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 14px;
+    }
+
+    .info-item span {
+        display: block;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+
+    .info-item strong {
+        color: #0f172a;
+    }
+
+    .history-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .history-stat {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 18px;
+    }
+
+    .history-stat span {
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .history-stat h3 {
+        color: #4f46e5;
+        margin-top: 6px;
+        font-size: 26px;
+    }
+
+    .history-section-title {
+        font-size: 20px;
+        font-weight: 900;
+        color: #0f172a;
+        margin-bottom: 14px;
+    }
+
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .history-table th {
+        text-align: left;
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        text-transform: uppercase;
+        padding: 13px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .history-table td {
+        padding: 14px 13px;
+        border-bottom: 1px solid #f1f5f9;
+        color: #334155;
+    }
+
+    .status-pill {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: #e0e7ff;
+        color: #4f46e5;
+        font-size: 12px;
+        font-weight: 900;
+    }
+
+    @media (max-width: 900px) {
+
+        .client-summary-grid,
+        .history-stats {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="client-detail-page">
+
+    <div class="client-detail-hero">
+        <h1>🕒 Historique client</h1>
+        <p>Consultez le dossier complet du client, ses prêts et son activité financière.</p>
+
+        <div class="client-detail-actions">
+            <a href="{% url 'admin_panel:clients' %}" class="client-detail-btn primary">← Retour aux clients</a>
+            <a href="{% url 'clients:client_update' client.id %}" class="client-detail-btn secondary">✏️ Modifier le
+                client</a>
+        </div>
+    </div>
+
+    <div class="client-summary-grid">
+
+        <div class="client-profile-card">
+            <div class="client-avatar-big">
+                {{ client.prenom|first|upper }}{{ client.nom|first|upper }}
+            </div>
+
+            <h2>{{ client.get_full_name }}</h2>
+            <p>ID Client #{{ client.id }}</p>
+
+            <div class="info-list">
+                <div class="info-item">
+                    <span>Téléphone</span>
+                    <strong>{{ telephone_formatte }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Secteur d'activité</span>
+                    <strong>{{ client.get_secteur_display }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Revenus estimés</span>
+                    <strong>{{ client.revenus_estimes|floatformat:0 }} FCFA</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Date d'inscription</span>
+                    <strong>{{ client.date_creation|date:"d/m/Y" }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="client-history-card">
+
+            <div class="history-stats">
+                <div class="history-stat">
+                    <span>Nombre de prêts</span>
+                    <h3>{{ loans|length }}</h3>
+                </div>
+
+                <div class="history-stat">
+                    <span>Total emprunté</span>
+                    <h3>—</h3>
+                </div>
+
+                <div class="history-stat">
+                    <span>Statut global</span>
+                    <h3>Actif</h3>
+                </div>
+            </div>
+
+            <div class="history-section-title">Historique des prêts</div>
+
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>ID prêt</th>
+                        <th>Montant</th>
+                        <th>Date demande</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for loan in loans %}
+                    <tr>
+                        <td>#{{ loan.id }}</td>
+                        <td>{{ loan.montant_capital|default:"-" }} FCFA</td>
+                        <td>{{ loan.date_demande|date:"d/m/Y" }}</td>
+                        <td>
+                            <span class="status-pill">
+                                {{ loan.get_statut_display|default:loan.statut }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align:center;color:#64748b;padding:25px;">
+                            Aucun prêt enregistré pour ce client.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
 {% endblock %}

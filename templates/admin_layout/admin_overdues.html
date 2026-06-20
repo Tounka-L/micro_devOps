@@ -1,0 +1,84 @@
+{% extends 'admin_layout/base_admin.html' %}
+
+{% block admin_title %}Suivi des retards{% endblock %}
+
+{% block admin_content %}
+
+<div class="admin-hero">
+    <div class="admin-hero-badge">⏰ SUIVI DES RETARDS</div>
+    <h1 class="admin-hero-title">Retards de paiement</h1>
+    <p class="admin-hero-subtitle">
+        Consultez les échéances impayées et les clients nécessitant un suivi.
+    </p>
+</div>
+
+<div class="admin-kpi-grid">
+    <div class="admin-kpi-card">
+        <div class="admin-kpi-icon red">⚠️</div>
+        <div>
+            <div class="admin-kpi-label">Échéances en retard</div>
+            <div class="admin-kpi-value">{{ total_count }}</div>
+        </div>
+    </div>
+
+    <div class="admin-kpi-card">
+        <div class="admin-kpi-icon amber">💰</div>
+        <div>
+            <div class="admin-kpi-label">Montant total dû</div>
+            <div class="admin-kpi-value">{{ total_overdue|floatformat:0 }} FCFA</div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-table-card">
+    <div class="admin-table-header">
+        <div class="admin-table-title">
+            Liste des retards
+            <span>{{ total_count }} dossier(s)</span>
+        </div>
+    </div>
+
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Prêt</th>
+                    <th>Échéance</th>
+                    <th>Date limite</th>
+                    <th>Montant dû</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in overdue_installments %}
+                <tr>
+                    <td>{{ item.loan.client.get_full_name }}</td>
+                    <td>#{{ item.loan.id }}</td>
+                    <td>Échéance #{{ item.numero }}</td>
+                    <td>{{ item.due_date|date:"d/m/Y" }}</td>
+                    <td>
+                        <strong>
+                            {{ item.principal|add:item.interests|add:item.accumulated_penalties|floatformat:0 }} FCFA
+                        </strong>
+                    </td>
+                    <td>
+                        <span class="admin-badge admin-badge-overdue">
+                            En retard
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:35px; color:#64748b;">
+                        Aucun retard enregistré pour le moment.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

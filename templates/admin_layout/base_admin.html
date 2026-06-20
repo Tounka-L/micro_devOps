@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block admin_title %}Panel Admin{% endblock %} — MicroCrédit Pro</title>
+
+    {% load static %}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+
+<body>
+    <div class="admin-app">
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+
+            <a href="{% url 'admin_panel:panel' %}" class="admin-sidebar-logo">
+                <div class="admin-sidebar-logo-icon">⚡</div>
+                <div class="admin-sidebar-logo-text">
+                    MicroCrédit <span>Pro</span>
+                </div>
+            </a>
+
+            <nav class="admin-nav">
+
+                <!-- COMMUNAUTÉ -->
+                <div class="admin-nav-group">
+                    <div class="admin-nav-group-label">Communauté</div>
+
+                    <a href="{% url 'admin_panel:panel' %}"
+                        class="admin-nav-item {% block nav_overview %}{% endblock %}">
+                        <span class="admin-nav-icon">🏠</span>
+                        Vue d'ensemble
+                    </a>
+
+                    <a href="{% url 'admin_panel:clients' %}"
+                        class="admin-nav-item {% block nav_clients %}{% endblock %}">
+                        <span class="admin-nav-icon">👥</span>
+                        Clients
+                    </a>
+
+                    <a href="{% url 'admin_panel:users' %}" class="admin-nav-item {% block nav_users %}{% endblock %}">
+                        <span class="admin-nav-icon">👑</span>
+                        Équipe Admin
+                    </a>
+                </div>
+
+                <!-- GESTION & FINANCE -->
+                <div class="admin-nav-group">
+                    <div class="admin-nav-group-label">Gestion &amp; Finance</div>
+
+                    <a href="{% url 'admin_panel:loans' %}" class="admin-nav-item {% block nav_loans %}{% endblock %}">
+                        <span class="admin-nav-icon">💼</span>
+                        Prêts
+
+                        {% if stats.pending_loans %}
+                        <span class="admin-nav-badge">{{ stats.pending_loans }}</span>
+                        {% endif %}
+                    </a>
+
+                    <a href="{% url 'admin_panel:payments' %}"
+                        class="admin-nav-item {% block nav_payments %}{% endblock %}">
+                        <span class="admin-nav-icon">💳</span>
+                        Paiements
+                    </a>
+
+                    <a href="{% url 'admin_panel:loans' %}" class="admin-nav-item">
+                        <span class="admin-nav-icon">⏰</span>
+                        Suivi retards
+                    </a>
+
+                    <a href="{% url 'admin_panel:reports' %}"
+                        class="admin-nav-item {% block nav_reports %}{% endblock %}">
+                        <span class="admin-nav-icon">📊</span>
+                        Rapports
+                    </a>
+
+
+                    <!-- SÉCURITÉ & AUDIT -->
+                    <div class="admin-nav-group">
+                        <div class="admin-nav-group-label">Sécurité &amp; Audit</div>
+
+                        <a href="{% url 'admin_panel:security' %}"
+                            class="admin-nav-item {% block nav_security %}{% endblock %}">
+                            <span class="admin-nav-icon">🛡️</span>
+                            Sécurité
+                        </a>
+                    </div>
+
+            </nav>
+
+            <div class="admin-sidebar-footer">
+                MicroCrédit Pro ©️ 2025 v1.0.0
+            </div>
+
+        </aside>
+
+        <!-- TOPBAR -->
+        <header class="admin-topbar">
+
+            <button class="admin-topbar-menu-btn" title="Menu">☰</button>
+
+            <div class="admin-topbar-search">
+                <span class="admin-topbar-search-icon">🔍</span>
+                <input type="text" placeholder="Rechercher un client, un prêt...">
+            </div>
+
+            <div class="admin-topbar-right">
+
+                <a href="#" class="admin-topbar-notif" title="Alertes">
+                    🔔
+                    {% if stats.pending_loans %}
+                    <span class="admin-notif-dot"></span>
+                    {% endif %}
+                </a>
+
+                <a href="{% url 'admin_panel:panel' %}" class="admin-topbar-user" title="Tableau de bord admin">
+
+                    <div class="admin-topbar-avatar">
+                        {{ request.user.username|first|upper }}
+                    </div>
+
+                    <div class="admin-topbar-user-info">
+                        <div>
+                            <div class="admin-topbar-username">
+                                {{ request.user.username }}
+                            </div>
+                            <div class="admin-topbar-role">
+                                Super Admin
+                            </div>
+                        </div>
+
+                        <span style="color:#94a3b8;font-size:12px;">▾</span>
+                    </div>
+                </a>
+
+                <a href="{% url 'authentification:logout' %}" class="admin-action-btn admin-action-delete"
+                    style="padding:8px 14px;font-size:13px;">
+                    Déconnexion
+                </a>
+
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="admin-main">
+
+            {% if messages %}
+            <div class="admin-messages">
+                {% for message in messages %}
+                <div class="admin-message {{ message.tags }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block admin_content %}
+            {% endblock %}
+
+        </main>
+
+    </div>
+</body>
+
+</html>

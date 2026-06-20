@@ -1,0 +1,99 @@
+{% extends 'admin_layout/base_admin.html' %}
+{% block admin_title %}Suivi des Paiements{% endblock %}
+{% block nav_payments %}active{% endblock %}
+
+{% block admin_content %}
+
+<!-- Hero Banner -->
+<div class="admin-hero">
+    <div class="admin-hero-badge">💳 FINANCES</div>
+    <h1 class="admin-hero-title">Suivi des Paiements</h1>
+    <p class="admin-hero-subtitle">
+        Visualisez l'historique complet des remboursements et encaissements.
+    </p>
+    <div class="admin-hero-actions">
+        <a href="#" class="admin-btn admin-btn-ghost">📄 Exporter CSV</a>
+        <a href="{% url 'payments:payment_create' %}" class="admin-btn admin-btn-solid">➕ Enregistrer un Paiement</a>
+    </div>
+</div>
+
+<!-- Filter Panel -->
+<div class="admin-filter-panel">
+    <form method="get" class="admin-filter-row">
+        <div class="admin-filter-group" style="grid-column: span 2;">
+            <label>Recherche Client</label>
+            <div class="admin-filter-search-wrapper">
+                <div class="admin-filter-search-icon">🔍</div>
+                <input type="text" name="q" value="{{ query }}" placeholder="Nom, téléphone du payeur...">
+            </div>
+        </div>
+
+        <div class="admin-filter-group">
+            <label>&nbsp;</label>
+            <button type="submit" class="admin-btn admin-btn-solid" style="width: 100%; justify-content: center; padding: 10px;">Filtrer</button>
+        </div>
+    </form>
+</div>
+
+<!-- Data Table -->
+<div class="admin-table-card">
+    <div class="admin-table-header">
+        <div class="admin-table-title">
+            Historique des paiements
+            <span>{{ payments|length }} transaction(s)</span>
+        </div>
+    </div>
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Client (Prêt)</th>
+                    <th>Montant payé</th>
+                    <th>Mode</th>
+                    <th>Référence</th>
+                    <th>Agent</th>
+                    <th>Date</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in payments %}
+                <tr>
+                    <td>
+                        <div class="admin-cell-user">
+                            <div class="admin-cell-avatar">
+                                {{ payment.loan.client.prenom|first|upper }}{{ payment.loan.client.nom|first|upper }}
+                            </div>
+                            <div>
+                                <div class="admin-cell-name">{{ payment.loan.client.get_full_name }}</div>
+                                <div class="admin-cell-sub">Prêt #{{ payment.loan.id }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><strong>{{ payment.amount|floatformat:0 }} FCFA</strong></td>
+                    <td>{{ payment.get_payment_method_display }}</td>
+                    <td style="color: #64748b; font-family: monospace;">{{ payment.reference|default:"-" }}</td>
+                    <td>{{ payment.recorded_by.username }}</td>
+                    <td style="color: #64748b; font-size: 13px;">{{ payment.created_at|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        <div class="admin-badge 
+                            {% if payment.status == 'COMPLETED' %}admin-badge-completed
+                            {% elif payment.status == 'PENDING' %}admin-badge-pending
+                            {% else %}admin-badge-rejected{% endif %}">
+                            {{ payment.get_status_display }}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 40px; color: #64748b;">
+                        Aucun paiement trouvé.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

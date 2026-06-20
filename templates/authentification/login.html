@@ -1,29 +1,56 @@
-{% extends 'base.html' %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
 
-{% block title %}Connexion{% endblock %}
+<head>
+    <meta charset="UTF-8">
+    <title>Connexion — MicroCrédit Pro</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
 
-{% block content %}
-<div class="card login-card">
-    <h2>Connexion</h2>
-    <p class="subtitle">Connectez-vous pour accéder à la plateforme.</p>
+<body
+    style="font-family: Inter, sans-serif; background:#f1f5f9; min-height:100vh; display:flex; align-items:center; justify-content:center;">
 
-    <form method="post" action="">
-        {% csrf_token %}
-        {{ form.non_field_errors }}
+    <div
+        style="width:430px; background:white; padding:35px; border-radius:24px; box-shadow:0 15px 40px rgba(15,23,42,.15);">
 
-        <div class="form-group">
-            {{ form.username.label_tag }}
-            {{ form.username }}
-            {{ form.username.errors }}
+        <div style="text-align:center; margin-bottom:25px;">
+            <div style="font-size:42px;">⚡</div>
+            <h1 style="margin:8px 0; color:#0f172a;">MicroCrédit Pro</h1>
+            <p style="color:#64748b;">Connectez-vous à votre compte</p>
         </div>
 
-        <div class="form-group">
-            {{ form.password.label_tag }}
-            {{ form.password }}
-            {{ form.password.errors }}
+        {% if messages %}
+        {% for message in messages %}
+        <div style="background:#e0e7ff; color:#3730a3; padding:12px; border-radius:12px; margin-bottom:15px;">
+            {{ message }}
         </div>
+        {% endfor %}
+        {% endif %}
 
-        <button class="btn" type="submit">Se connecter</button>
-    </form>
-</div>
-{% endblock %}
+        <form method="post">
+            {% csrf_token %}
+
+            <div style="margin-bottom:15px;">
+                <label style="font-weight:800; color:#334155;">Nom d'utilisateur</label>
+                <input type="text" name="username" required
+                    style="width:100%; padding:14px; border:1px solid #cbd5e1; border-radius:12px; margin-top:8px;">
+            </div>
+
+            <div style="margin-bottom:20px;">
+                <label style="font-weight:800; color:#334155;">Mot de passe</label>
+                <input type="password" name="password" required
+                    style="width:100%; padding:14px; border:1px solid #cbd5e1; border-radius:12px; margin-top:8px;">
+            </div>
+
+            <button type="submit"
+                style="width:100%; padding:15px; border:none; border-radius:14px; background:#4f46e5; color:white; font-weight:900;">
+                Se connecter
+            </button>
+        </form>
+
+    </div>
+
+</body>
+
+</html>
