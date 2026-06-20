@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 * {
     margin: 0;
     padding: 0;
@@ -1059,4 +1060,107 @@ body {
     max-width: none !important;
     margin: 0 !important;
     padding: 0 !important;
+=======
+/* CARTES KPI */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px;
+}
+
+.card {
+    background: white;
+    padding: 20px 22px;
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    transition: 0.2s;
+    border-left: 4px solid transparent;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.card h3 {
+    font-size: 12px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+}
+
+.card-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+}
+
+.icon-blue   { background: #dbeafe; }
+.icon-green  { background: #dcfce7; }
+.icon-red    { background: #fee2e2; }
+.icon-orange { background: #fef3c7; }
+
+.card p {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1b2a49;
+    margin-bottom: 4px;
+}
+
+.card-sub {
+    font-size: 11px;
+    color: #aaa;
+}
+
+.clients  { border-left-color: #3498db; }
+.loans    { border-left-color: #27ae60; }
+.penalties{ border-left-color: #e74c3c; }
+.payments { border-left-color: #f39c12; }
+
+/*GRAPHIQUES */
+
+.charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.chart-card {
+    background: white;
+    border-radius: 14px;
+    padding: 20px 22px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+}
+
+.chart-card h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 16px;
+}
+
+.chart-placeholder {
+    height: 130px;
+    background: #f9fafb;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px dashed #d1d5db;
+    color: #9ca3af;
+    font-size: 13px;
+>>>>>>> 9f944a8d9af75773545f8d2b5d4c79e45ef51e26
 }

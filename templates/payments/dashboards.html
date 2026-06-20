@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Micro-Crédit</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+
+    <div class="sidebar">
+
+        <h2>🏦 MicroFin</h2>
+
+        <ul>
+            <li class="active">🏠 Dashboard</li>
+            <li>👥 Clients</li>
+            <li>💰 Prêts</li>
+            <li>💳 Paiements</li>
+            <li>⚠️ Alertes</li>
+        </ul>
+
+    </div>
+
+    <div class="main-content">
+
+        <div class="navbar">
+            <h1>Tableau de bord</h1>
+            <div class="user-info">
+                <span class="agent-dot"></span>
+                <span>Agent connecté</span>
+            </div>
+        </div>
+
+        <p class="section-label">Indicateurs clés</p>
+
+        <div class="cards">
+
+            <div class="card clients">
+                <div class="card-top">
+                    <h3>Clients</h3>
+                    <div class="card-icon icon-blue">👥</div>
+                </div>
+                <p>120</p>
+                <span class="card-sub">Total enregistrés</span>
+            </div>
+
+            <div class="card loans">
+                <div class="card-top">
+                    <h3>Prêts actifs</h3>
+                    <div class="card-icon icon-green">💰</div>
+                </div>
+                <p>35</p>
+                <span class="card-sub">En cours</span>
+            </div>
+
+            <div class="card penalties">
+                <div class="card-top">
+                    <h3>Retards</h3>
+                    <div class="card-icon icon-red">⚠️</div>
+                </div>
+                <p>7</p>
+                <span class="card-sub">Clients en retard</span>
+            </div>
+
+            <div class="card payments">
+                <div class="card-top">
+                    <h3>Montant remboursé</h3>
+                    <div class="card-icon icon-orange">💳</div>
+                </div>
+                <p>2 500 000</p>
+                <span class="card-sub">FCFA ce mois-ci</span>
+            </div>
+
+        </div>
+
+        <p class="section-label" style="margin-top: 40px;">Graphiques</p>
+
+        <div class="charts-row">
+            <div class="chart-card">
+                <h3>Remboursements du mois</h3>
+                <div class="chart-placeholder">
+                    <span>📊 Disponible Sprint 3</span>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>Répartition des statuts</h3>
+                <div class="chart-placeholder">
+                    <span>🍩 Disponible Sprint 3</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

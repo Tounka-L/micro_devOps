@@ -1,7 +1,6 @@
 from django.urls import path
+
 from . import views
-
-
 
 urlpatterns = [
     path('', views.payment_list, name='payment_list'),
@@ -13,4 +12,10 @@ urlpatterns = [
     path('pret/<int:loan_id>/', views.loan_payments, name='loan_payments'),
     path('alertes/retards/', views.alertes_retards, name='alertes_retards'),
     path('<int:pk>/recu/', views.recu_paiement, name='recu_paiement'),
+
+from .views import dashboard
+
+urlpatterns = [
+    path('', dashboard, name='dashboard'),
+]
 ]

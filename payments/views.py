@@ -1,6 +1,7 @@
 """
 Vues Django pour la gestion des paiements.
 
+<<<<<<< HEAD
 Ce module définit les vues pour les opérations sur les paiements:
 - Liste avec recherche, filtrage et statistiques
 - Enregistrement avec répartition automatique sur les échéances
@@ -372,3 +373,8 @@ def recu_paiement(request, pk):
         'payment': payment,
     }
     return render(request, 'payments/recu_paiement.html', context)
+=======
+def dashboard(request):
+    return render(request, 'payments/dashboards.html')
+# Create your views here.
+>>>>>>> 9f944a8d9af75773545f8d2b5d4c79e45ef51e26
